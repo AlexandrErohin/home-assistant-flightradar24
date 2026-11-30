@@ -178,6 +178,7 @@ class Flightradar24Card extends HTMLElement {
       entity,
       show_header: true,
       show_flights: true,
+      scroll_flights: true,
       show_map: true,
       show_tracks: true,
       show_area_center: true,
@@ -230,6 +231,7 @@ class Flightradar24Card extends HTMLElement {
     const next = {
       show_header: true,
       show_flights: true,
+      scroll_flights: true,
       show_map: true,
       show_tracks: true,
       show_area_center: true,
@@ -299,6 +301,7 @@ class Flightradar24Card extends HTMLElement {
       (prev.interactive_map !== this._config.interactive_map ||
         prev.show_header !== this._config.show_header ||
         prev.show_flights !== this._config.show_flights ||
+        prev.scroll_flights !== this._config.scroll_flights ||
         prev.show_map !== this._config.show_map ||
         prev.show_area_center !== this._config.show_area_center ||
         prev.show_area !== this._config.show_area ||
@@ -1366,6 +1369,17 @@ class Flightradar24Card extends HTMLElement {
    * rows, remove rows that left the sensor. Never replaces the whole list
    * via innerHTML — that destroyed flag <img> nodes and caused #306 flicker.
    */
+  _syncFlightsListScroll(flightsEl) {
+    if (!flightsEl?.classList) {
+      return;
+    }
+    // false = grow with content (no inner scrollbar); default keeps 280px cap.
+    flightsEl.classList.toggle(
+      "no-scroll",
+      this._config?.scroll_flights === false
+    );
+  }
+
   _renderFlightsList(flights, { scrollToSelected = false } = {}) {
     const flightsEl = this.shadowRoot?.getElementById("flights");
     if (!flightsEl || this._config?.show_flights === false) {
@@ -1373,6 +1387,7 @@ class Flightradar24Card extends HTMLElement {
     }
     this._bindFlightsList(flightsEl);
     flightsEl.style.display = "flex";
+    this._syncFlightsListScroll(flightsEl);
 
     // Shell rebuild leaves detached nodes in the maps — drop them.
     if (this._flightRowById.size) {
@@ -1556,6 +1571,10 @@ class Flightradar24Card extends HTMLElement {
         gap: 10px;
         max-height: 280px;
         overflow: auto;
+      }
+      .flights.no-scroll {
+        max-height: none;
+        overflow: visible;
       }
       .flight {
         border-top: 1px solid var(--divider-color);
@@ -2746,6 +2765,10 @@ class Flightradar24CardEditor extends HTMLElement {
         <span>Show flights list</span>
       </div>
       <div class="row check">
+        <input type="checkbox" id="scroll_flights" ${this._config.scroll_flights !== false ? "checked" : ""} />
+        <span>Scroll flights list</span>
+      </div>
+      <div class="row check">
         <input type="checkbox" id="show_map" ${this._config.show_map !== false ? "checked" : ""} />
         <span>Show map</span>
       </div>
@@ -2886,6 +2909,13 @@ class Flightradar24CardEditor extends HTMLElement {
       this._fireConfigChanged({
         ...this._config,
         show_flights: event.target.checked,
+      });
+    });
+
+    this.shadowRoot.getElementById("scroll_flights").addEventListener("change", (event) => {
+      this._fireConfigChanged({
+        ...this._config,
+        scroll_flights: event.target.checked,
       });
     });
 

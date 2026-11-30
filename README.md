@@ -395,6 +395,7 @@ title: Flights Nearby
 map_style: osm
 show_header: true
 show_flights: true
+scroll_flights: true
 show_map: true
 show_tracks: true
 detail_level: full
@@ -410,6 +411,7 @@ detail_level: full
 | `theme_mode` | string | `auto` | Map theme for `osm` / `topo`: `auto` (follow Home Assistant dark mode), `light`, or `dark`. Satellite is unchanged |
 | `show_header` | boolean | `true` | Show the title/count header above the map. Set to `false` together with `show_flights: false` for a map-only card |
 | `show_flights` | boolean | `true` | Show the flights list under the map |
+| `scroll_flights` | boolean | `true` | Cap the flights list at 280px with an inner scrollbar. Set to `false` to let the list grow with all flights |
 | `show_map` | boolean | `true` | Show the map. Set to `false` for a list-only card |
 | `show_tracks` | boolean | `true` | Draw flight tracks on the map from each flight's `coordinates` history |
 | `detail_level` | string | `full` | List/popup detail: `full` shows city names; `compact` uses IATA codes. Aircraft registration is always shown when known |
@@ -480,6 +482,7 @@ title: Tracked Flights
 map_style: osm
 show_header: true
 show_flights: true
+scroll_flights: true
 show_map: true
 show_route: true
 zoom_mode: follow
@@ -497,6 +500,7 @@ zoom: 6
 | `theme_mode` | string | `auto` | Map theme for `osm` / `topo`: `auto` (follow Home Assistant dark mode), `light`, or `dark`. Satellite is unchanged |
 | `show_header` | boolean | `true` | Show the title/count header above the map |
 | `show_flights` | boolean | `true` | Show the tracked flights list under the map |
+| `scroll_flights` | boolean | `true` | Cap the flights list at 280px with an inner scrollbar. Set to `false` to let the list grow with all flights |
 | `show_map` | boolean | `true` | Show the map. When `true`, the map still hides automatically if there is no live flight |
 | `show_route` | boolean | `true` | Draw the followed flight route using origin/destination airports when available plus the flight `coordinates` track (not a straight airport-to-airport line) |
 | `zoom_mode` | string | `follow` | `follow` keeps a fixed zoom with the aircraft centred; `fit_route` fits origin and destination (and the aircraft) when airport coordinates are available — better for long / ocean crossings |

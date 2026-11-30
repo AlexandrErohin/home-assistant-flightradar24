@@ -189,6 +189,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       entity,
       show_header: true,
       show_flights: true,
+      scroll_flights: true,
       show_map: true,
       show_route: true,
       map_style: DEFAULT_MAP_STYLE,
@@ -238,6 +239,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     const next = {
       show_header: true,
       show_flights: true,
+      scroll_flights: true,
       show_map: true,
       show_route: true,
       map_style: DEFAULT_MAP_STYLE,
@@ -309,6 +311,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       prev &&
       (prev.show_header !== this._config.show_header ||
         prev.show_flights !== this._config.show_flights ||
+        prev.scroll_flights !== this._config.scroll_flights ||
         prev.show_map !== this._config.show_map ||
         prev.show_route !== this._config.show_route ||
         prev.zoom !== this._config.zoom ||
@@ -1732,6 +1735,17 @@ class Flightradar24TrackingCard extends HTMLElement {
     return firstLive;
   }
 
+  _syncFlightsListScroll(flightsEl) {
+    if (!flightsEl?.classList) {
+      return;
+    }
+    // false = grow with content (no inner scrollbar); default keeps 280px cap.
+    flightsEl.classList.toggle(
+      "no-scroll",
+      this._config?.scroll_flights === false
+    );
+  }
+
   _renderFlightsList(flights, { scrollToSelected = false } = {}) {
     const flightsEl = this.shadowRoot?.getElementById("flights");
     if (!flightsEl || this._config?.show_flights === false) {
@@ -1739,6 +1753,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     }
     this._bindFlightsList(flightsEl);
     flightsEl.style.display = "flex";
+    this._syncFlightsListScroll(flightsEl);
 
     if (this._flightRowById.size) {
       const sample = this._flightRowById.values().next().value;
@@ -1900,6 +1915,10 @@ class Flightradar24TrackingCard extends HTMLElement {
         gap: 10px;
         max-height: 280px;
         overflow: auto;
+      }
+      .flights.no-scroll {
+        max-height: none;
+        overflow: visible;
       }
       .flight {
         border-top: 1px solid var(--divider-color);
@@ -2721,6 +2740,10 @@ class Flightradar24TrackingCardEditor extends HTMLElement {
         <span>Show flights list</span>
       </div>
       <div class="row check">
+        <input type="checkbox" id="scroll_flights" ${this._config.scroll_flights !== false ? "checked" : ""} />
+        <span>Scroll flights list</span>
+      </div>
+      <div class="row check">
         <input type="checkbox" id="show_map" ${this._config.show_map !== false ? "checked" : ""} />
         <span>Show map</span>
       </div>
@@ -2860,6 +2883,13 @@ class Flightradar24TrackingCardEditor extends HTMLElement {
       this._fireConfigChanged({
         ...this._config,
         show_flights: event.target.checked,
+      });
+    });
+
+    this.shadowRoot.getElementById("scroll_flights").addEventListener("change", (event) => {
+      this._fireConfigChanged({
+        ...this._config,
+        scroll_flights: event.target.checked,
       });
     });
 

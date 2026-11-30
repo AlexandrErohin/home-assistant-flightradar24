@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Map and Tracking cards: `scroll_flights` (default `true`) keeps the 280px scrollable list; set to `false` to let the list grow without an inner scrollbar ([#364](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/364))
 - `flightradar24_tracked_landed` / `flightradar24_tracked_arrived_gate` event data has `arrival_source`: `fr24` when FR24 reported the landing, `inferred` when it follows only from the aircraft starting its next flight
 
 ### Changed

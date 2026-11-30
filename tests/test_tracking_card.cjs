@@ -76,26 +76,31 @@ function loadCard() {
     },
   };
   const registry = new Map();
+  const classList = () => ({
+    _values: new Set(),
+    toggle(name, force) {
+      if (force) this._values.add(name);
+      else this._values.delete(name);
+    },
+    contains(name) {
+      return this._values.has(name);
+    },
+  });
   const elements = new Map([
-    [
-      'map',
-      {
-        classList: {
-          _values: new Set(),
-          toggle(name, force) {
-            if (force) this._values.add(name);
-            else this._values.delete(name);
-          },
-          contains(name) {
-            return this._values.has(name);
-          },
-        },
-      },
-    ],
+    ['map', { classList: classList() }],
     ['title', { textContent: '' }],
     ['count', { textContent: '' }],
     ['warning', { style: { display: 'none' }, textContent: '' }],
-    ['flights', { style: { display: 'none' }, replaceChildren() {}, querySelector: () => null }],
+    [
+      'flights',
+      {
+        style: { display: 'none' },
+        classList: classList(),
+        replaceChildren() {},
+        querySelector: () => null,
+        appendChild() {},
+      },
+    ],
   ]);
   const context = vm.createContext({
     HTMLElement: class {},
@@ -217,6 +222,20 @@ test('tracking card dark theme styles cover attribution chrome', () => {
   const css = card._styles();
   assert.match(css, /#map\.map-dark \.leaflet-control-attribution/);
   assert.match(css, /#map\.map-dark \.leaflet-bar a/);
+});
+
+test('tracking card scroll_flights false expands the flights list', () => {
+  const { card, elements } = loadCard();
+  const flightsEl = elements.get('flights');
+  assert.equal(card.constructor.getStubConfig({}, [], []).scroll_flights, true);
+  card._config.scroll_flights = true;
+  card._syncFlightsListScroll(flightsEl);
+  assert.equal(flightsEl.classList.contains('no-scroll'), false);
+  assert.match(card._styles(), /\.flights\.no-scroll/);
+
+  card._config.scroll_flights = false;
+  card._syncFlightsListScroll(flightsEl);
+  assert.equal(flightsEl.classList.contains('no-scroll'), true);
 });
 
 test('defaults to the first live flight and ignores scheduled for selection', async () => {

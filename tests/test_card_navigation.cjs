@@ -8,24 +8,29 @@ const path = require('node:path');
 function fixture(interactive = false) {
   const calls = [];
   const observers = [];
+  const classList = () => ({
+    _values: new Set(),
+    toggle(name, force) {
+      if (force) this._values.add(name);
+      else this._values.delete(name);
+    },
+    contains(name) {
+      return this._values.has(name);
+    },
+  });
   const elements = new Map(
     ['map', 'map-actions', 'close-details'].map((id) => [
       id,
-      {
-        hidden: true,
-        classList: {
-          _values: new Set(),
-          toggle(name, force) {
-            if (force) this._values.add(name);
-            else this._values.delete(name);
-          },
-          contains(name) {
-            return this._values.has(name);
-          },
-        },
-      },
+      { hidden: true, classList: classList() },
     ])
   );
+  elements.set('flights', {
+    style: { display: 'none' },
+    classList: classList(),
+    replaceChildren() {},
+    querySelector: () => null,
+    appendChild() {},
+  });
   const bounds = { getCenter: () => [10, 20], pad() { return this; } };
   const map = {
     options: {},
@@ -198,6 +203,7 @@ test('stub and configuration defaults retain both basemap and interaction option
   assert.equal(stub.map_style, 'osm');
   assert.equal(stub.theme_mode, 'auto');
   assert.equal(stub.show_map, true);
+  assert.equal(stub.scroll_flights, true);
   assert.equal(stub.detail_level, 'full');
   assert.equal(stub.interactive_map, false);
   assert.equal(stub.clear_selection_on_popup_close, true);
@@ -207,9 +213,23 @@ test('stub and configuration defaults retain both basemap and interaction option
   assert.equal(f.card._config.map_style, 'osm');
   assert.equal(f.card._config.theme_mode, 'auto');
   assert.equal(f.card._config.show_map, true);
+  assert.equal(f.card._config.scroll_flights, true);
   assert.equal(f.card._config.detail_level, 'full');
   assert.equal(f.card._config.interactive_map, false);
   assert.equal(f.card._config.clear_selection_on_popup_close, true);
+});
+
+test('scroll_flights false expands the flights list without an inner scrollbar', () => {
+  const f = fixture();
+  const flightsEl = f.elements.get('flights');
+  f.card._config.scroll_flights = true;
+  f.card._syncFlightsListScroll(flightsEl);
+  assert.equal(flightsEl.classList.contains('no-scroll'), false);
+  assert.match(f.card._styles(), /\.flights\.no-scroll/);
+
+  f.card._config.scroll_flights = false;
+  f.card._syncFlightsListScroll(flightsEl);
+  assert.equal(flightsEl.classList.contains('no-scroll'), true);
 });
 
 test('detail_level compact prefers IATA and always includes registration', () => {
