@@ -325,6 +325,9 @@ class Flightradar24Card extends HTMLElement {
     const darkTiles = this._wantsDarkTiles();
     if (this._map && this._lastDarkTiles !== darkTiles) {
       this._syncTileLayer();
+    } else {
+      // Satellite keeps light tiles; still refresh popup/attribution chrome.
+      this._applyMapThemeChrome();
     }
     this._update();
   }
@@ -1511,7 +1514,8 @@ class Flightradar24Card extends HTMLElement {
         filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg)
           saturate(0.3) brightness(0.7);
       }
-      /* HA dark themes inherit light text; force readable OSM credit. */
+      /* Light default: HA dark themes inject light text, so keep opaque light
+         surfaces with dark type (same approach as the aircraft popup, #310). */
       .leaflet-control-attribution {
         background: rgba(255, 255, 255, 0.9);
         color: #333;
@@ -1524,6 +1528,22 @@ class Flightradar24Card extends HTMLElement {
       }
       .leaflet-control-attribution a {
         color: #0078a8;
+      }
+      /* Match HA map card dark chrome when theme_mode wants dark (#366). */
+      #map.map-dark .leaflet-control-attribution {
+        background: rgba(28, 28, 28, 0.75);
+        color: #fff;
+      }
+      #map.map-dark .leaflet-control-attribution a {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      #map.map-dark .leaflet-bar a {
+        background-color: #1c1c1c;
+        color: #fff;
+        border-bottom-color: #313131;
+      }
+      #map.map-dark .leaflet-bar a:hover {
+        background-color: #313131;
       }
       .warning, .empty {
         padding: 16px;
@@ -1783,6 +1803,27 @@ class Flightradar24Card extends HTMLElement {
         content: "·";
         margin: 0 5px;
         opacity: 0.55;
+      }
+      /* Dark map chrome: opaque dark bubble + light type (#366 follow-up).
+         Hardcoded colours avoid HA theme vars painting light-on-light again. */
+      #map.map-dark .leaflet-popup-content-wrapper,
+      #map.map-dark .leaflet-popup-tip {
+        background: #1c1c1c;
+        color: #e8e8e8;
+        box-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
+      }
+      #map.map-dark .leaflet-container .leaflet-popup-content,
+      #map.map-dark .fr-popup,
+      #map.map-dark .popup-title {
+        color: #e8e8e8;
+      }
+      #map.map-dark .popup-meta,
+      #map.map-dark .popup-route,
+      #map.map-dark .popup-stats {
+        color: #b0b0b0;
+      }
+      #map.map-dark .popup-fr24-link {
+        color: #64b5f6;
       }
     `;
   }

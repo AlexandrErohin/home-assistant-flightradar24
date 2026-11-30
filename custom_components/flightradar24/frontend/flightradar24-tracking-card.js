@@ -334,6 +334,9 @@ class Flightradar24TrackingCard extends HTMLElement {
     const darkTiles = this._wantsDarkTiles();
     if (this._map && this._lastDarkTiles !== darkTiles) {
       this._syncTileLayer();
+    } else {
+      // Satellite keeps light tiles; still refresh attribution/zoom chrome.
+      this._applyMapThemeChrome();
     }
     this._update();
   }
@@ -1856,6 +1859,7 @@ class Flightradar24TrackingCard extends HTMLElement {
         filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg)
           saturate(0.3) brightness(0.7);
       }
+      /* Light default: keep opaque light credit on dark HA themes (#310). */
       .leaflet-control-attribution {
         background: rgba(255, 255, 255, 0.9);
         color: #333;
@@ -1868,6 +1872,22 @@ class Flightradar24TrackingCard extends HTMLElement {
       }
       .leaflet-control-attribution a {
         color: #0078a8;
+      }
+      /* Match HA map card dark chrome when theme_mode wants dark (#366). */
+      #map.map-dark .leaflet-control-attribution {
+        background: rgba(28, 28, 28, 0.75);
+        color: #fff;
+      }
+      #map.map-dark .leaflet-control-attribution a {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      #map.map-dark .leaflet-bar a {
+        background-color: #1c1c1c;
+        color: #fff;
+        border-bottom-color: #313131;
+      }
+      #map.map-dark .leaflet-bar a:hover {
+        background-color: #313131;
       }
       .warning, .empty {
         padding: 16px;

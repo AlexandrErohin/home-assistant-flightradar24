@@ -8,7 +8,24 @@ const path = require('node:path');
 function fixture(interactive = false) {
   const calls = [];
   const observers = [];
-  const elements = new Map(['map', 'map-actions', 'close-details'].map(id => [id, { hidden: true }]));
+  const elements = new Map(
+    ['map', 'map-actions', 'close-details'].map((id) => [
+      id,
+      {
+        hidden: true,
+        classList: {
+          _values: new Set(),
+          toggle(name, force) {
+            if (force) this._values.add(name);
+            else this._values.delete(name);
+          },
+          contains(name) {
+            return this._values.has(name);
+          },
+        },
+      },
+    ])
+  );
   const bounds = { getCenter: () => [10, 20], pad() { return this; } };
   const map = {
     options: {},
@@ -231,17 +248,33 @@ test('theme_mode dark applies tile filter class for osm but not satellite', () =
   let tiles = f.calls.filter((call) => call[0] === 'tiles').at(-1);
   assert.equal(tiles[2].className, 'map-tiles-dark');
   assert.equal(f.card._wantsDarkTiles(), true);
+  assert.equal(f.elements.get('map').classList.contains('map-dark'), true);
 
   f.card.setConfig({ entity: 'sensor.test', map_style: 'satellite', theme_mode: 'dark' });
   tiles = f.calls.filter((call) => call[0] === 'tiles').at(-1);
   assert.equal(tiles[2].className, undefined);
   assert.equal(f.card._wantsDarkTiles(), false);
+  // Satellite skips the tile filter but keeps dark popup/attribution chrome.
+  assert.equal(f.elements.get('map').classList.contains('map-dark'), true);
 
   f.card.setConfig({ entity: 'sensor.test', map_style: 'osm', theme_mode: 'auto' });
   f.card._hass = { themes: { darkMode: true } };
   f.card.hass = f.card._hass;
   tiles = f.calls.filter((call) => call[0] === 'tiles').at(-1);
   assert.equal(tiles[2].className, 'map-tiles-dark');
+  assert.equal(f.elements.get('map').classList.contains('map-dark'), true);
+
+  f.card._hass = { themes: { darkMode: false } };
+  f.card.hass = f.card._hass;
+  assert.equal(f.elements.get('map').classList.contains('map-dark'), false);
+});
+
+test('dark theme styles cover popup and attribution chrome', () => {
+  const f = fixture(true);
+  const css = f.card._styles();
+  assert.match(css, /#map\.map-dark \.leaflet-control-attribution/);
+  assert.match(css, /#map\.map-dark \.leaflet-popup-content-wrapper/);
+  assert.match(css, /#map\.map-dark \.leaflet-bar a/);
 });
 
 test('popup close clears selection by default and keeps it when disabled', async () => {

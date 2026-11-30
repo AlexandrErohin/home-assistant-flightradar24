@@ -77,7 +77,21 @@ function loadCard() {
   };
   const registry = new Map();
   const elements = new Map([
-    ['map', {}],
+    [
+      'map',
+      {
+        classList: {
+          _values: new Set(),
+          toggle(name, force) {
+            if (force) this._values.add(name);
+            else this._values.delete(name);
+          },
+          contains(name) {
+            return this._values.has(name);
+          },
+        },
+      },
+    ],
     ['title', { textContent: '' }],
     ['count', { textContent: '' }],
     ['warning', { style: { display: 'none' }, textContent: '' }],
@@ -148,6 +162,7 @@ function loadCard() {
     markers,
     map,
     mapWrap,
+    elements,
     L,
     registry,
     pendingRaf,
@@ -170,7 +185,7 @@ test('registers tracking card custom element and catalog entry', () => {
 });
 
 test('tracking card theme_mode dark filters osm tiles and leaves satellite alone', () => {
-  const { card, calls } = loadCard();
+  const { card, calls, elements } = loadCard();
   card._config.map_style = 'osm';
   card._config.theme_mode = 'dark';
   card._hass = { themes: { darkMode: false } };
@@ -178,12 +193,14 @@ test('tracking card theme_mode dark filters osm tiles and leaves satellite alone
   let tiles = calls.filter((call) => Array.isArray(call) && call[0] === 'tiles').at(-1);
   assert.equal(tiles[2].className, 'map-tiles-dark');
   assert.equal(card._wantsDarkTiles(), true);
+  assert.equal(elements.get('map').classList.contains('map-dark'), true);
 
   card._config.map_style = 'satellite';
   card._syncTileLayer();
   tiles = calls.filter((call) => Array.isArray(call) && call[0] === 'tiles').at(-1);
   assert.equal(tiles[2].className, undefined);
   assert.equal(card._wantsDarkTiles(), false);
+  assert.equal(elements.get('map').classList.contains('map-dark'), true);
 
   card._config.map_style = 'osm';
   card._config.theme_mode = 'auto';
@@ -191,6 +208,15 @@ test('tracking card theme_mode dark filters osm tiles and leaves satellite alone
   assert.equal(card._wantsDarkTiles(), true);
   card._hass = { themes: { darkMode: false } };
   assert.equal(card._wantsDarkTiles(), false);
+  card._applyMapThemeChrome();
+  assert.equal(elements.get('map').classList.contains('map-dark'), false);
+});
+
+test('tracking card dark theme styles cover attribution chrome', () => {
+  const { card } = loadCard();
+  const css = card._styles();
+  assert.match(css, /#map\.map-dark \.leaflet-control-attribution/);
+  assert.match(css, /#map\.map-dark \.leaflet-bar a/);
 });
 
 test('defaults to the first live flight and ignores scheduled for selection', async () => {
