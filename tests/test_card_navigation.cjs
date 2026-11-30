@@ -232,6 +232,15 @@ test('scroll_flights false expands the flights list without an inner scrollbar',
   assert.equal(flightsEl.classList.contains('no-scroll'), true);
 });
 
+test('sections grid options use auto rows so recommended size fits content', () => {
+  const f = fixture();
+  const options = f.card.getGridOptions();
+  assert.equal(options.columns, 12);
+  assert.equal(options.min_columns, 6);
+  assert.equal(options.rows, 'auto');
+  assert.ok(f.card.getCardSize() >= 1);
+});
+
 test('detail_level compact prefers IATA and always includes registration', () => {
   const f = fixture();
   f.card._renderShell = () => {};

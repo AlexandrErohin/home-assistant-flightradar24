@@ -238,6 +238,15 @@ test('tracking card scroll_flights false expands the flights list', () => {
   assert.equal(flightsEl.classList.contains('no-scroll'), true);
 });
 
+test('tracking card sections grid options use auto rows so recommended size fits content', () => {
+  const { card } = loadCard();
+  const options = card.getGridOptions();
+  assert.equal(options.columns, 12);
+  assert.equal(options.min_columns, 6);
+  assert.equal(options.rows, 'auto');
+  assert.ok(card.getCardSize() >= 1);
+});
+
 test('defaults to the first live flight and ignores scheduled for selection', async () => {
   const { card, calls } = loadCard();
   const flights = [

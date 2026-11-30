@@ -374,10 +374,12 @@ class Flightradar24TrackingCard extends HTMLElement {
   }
 
   getGridOptions() {
+    // Sections recommended size must follow content: a fixed row count clips
+    // the 16:10 map + flight list under the next card (#368).
     return {
       columns: 12,
       min_columns: 6,
-      rows: this.getCardSize(),
+      rows: "auto",
     };
   }
 
