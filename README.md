@@ -185,6 +185,8 @@ You can configure:
 | `flightradar24_tracked_left_gate` | Flight left gate |
 | `flightradar24_most_tracked_new` | A new flight appeared in the Most tracked list |
 
+`flightradar24_tracked_landed` and `flightradar24_tracked_arrived_gate` data also has `arrival_source`: `fr24` when FR24 reported the landing, `inferred` when it follows only from the aircraft starting its next flight (e.g. a light aircraft that landed below receiver coverage).
+
 ## Sensors
 | Area tracking | Description |
 |---|---|

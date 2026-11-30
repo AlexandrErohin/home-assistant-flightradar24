@@ -154,6 +154,22 @@ ARRIVAL_FEED_MISS_THRESHOLD = 3
 # Knots: above this, still taxiing in — need sustained absence before arrival.
 TAXI_ARRIVAL_MAX_SPEED = 5
 
+# A tracked flight that vanished from the live feed while airborne is asked
+# about by its FR24 id: details keep answering after the flight has ended and
+# say whether it landed (#371, #276). First ask after the delay, then at most
+# once per interval, so a coverage gap costs a handful of requests.
+TRACKED_MISSING_PROBE_DELAY = 120
+TRACKED_MISSING_PROBE_INTERVAL = 300
+# A flight FR24 never confirms as landed leaves `live` without events once
+# missing past its arrival time (estimated, else scheduled) plus the grace, but
+# never sooner than the minimum and never later than the maximum (no ETA known).
+TRACKED_STALE_AFTER_ARRIVAL = 3600
+TRACKED_STALE_MIN_SECONDS = 3600
+TRACKED_STALE_MAX_SECONDS = 6 * 3600
+# FR24 ids of finished segments kept per tracked entry, so a parked aircraft
+# still transmitting on its old id cannot look like a new departure (#276).
+TRACKED_COMPLETED_IDS_MAX = 3
+
 # Stable English object_ids for entity_id suggestion (#265).
 # Matches historical EN installs: slugify("FlightRadar24" + " " + en.json name).
 # Display names stay localized via translation_key; only the backend ID is pinned.

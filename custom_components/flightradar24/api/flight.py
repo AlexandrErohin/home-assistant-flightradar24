@@ -20,6 +20,12 @@ from ..const import (
     COORDINATES_MAX_POINTS,
     ARRIVAL_FEED_MISS_THRESHOLD,
     TAXI_ARRIVAL_MAX_SPEED,
+    TRACKED_MISSING_PROBE_DELAY,
+    TRACKED_MISSING_PROBE_INTERVAL,
+    TRACKED_STALE_AFTER_ARRIVAL,
+    TRACKED_STALE_MIN_SECONDS,
+    TRACKED_STALE_MAX_SECONDS,
+    TRACKED_COMPLETED_IDS_MAX,
 )
 import pycountry
 
@@ -88,6 +94,25 @@ def get_country_code(code: Optional[str]) -> Optional[str]:
 class FlightType(Enum):
     TRACKED = 1
     IN_AREA = 2
+
+
+# segment_state of a tracked entry: one FR24 flight id from gate to gate.
+# Each tracked event fires on exactly one transition of it:
+#   scheduled -left_gate-> departed -took_off-> airborne -landed-> landed
+#   -arrived_gate-> arrived. `lost` ends a segment without events.
+SEGMENT_SCHEDULED = 'scheduled'
+SEGMENT_DEPARTED = 'departed'
+SEGMENT_AIRBORNE = 'airborne'
+SEGMENT_LANDED = 'landed'
+SEGMENT_ARRIVED = 'arrived'
+SEGMENT_LOST = 'lost'
+SEGMENT_IN_PROGRESS = (SEGMENT_DEPARTED, SEGMENT_AIRBORNE, SEGMENT_LANDED)
+SEGMENT_FINISHED = (SEGMENT_ARRIVED, SEGMENT_LOST)
+
+# arrival_source of landed / arrived_gate events: FR24 reported the landing
+# (live feed or details by id), or it follows from the airframe flying on.
+ARRIVAL_SOURCE_FR24 = 'fr24'
+ARRIVAL_SOURCE_INFERRED = 'inferred'
 
 
 class FlightProcessor:
@@ -172,13 +197,15 @@ class FlightProcessor:
             'aircraft_registration': value.get('aircraft_registration'),
             'flight_number': value.get('flight_number'),
             'callsign': value.get('callsign'),
+            'tracked_by': value.get('tracked_by'),
+            'tracked_query': value.get('tracked_query'),
         } for key, value in self._tracked.items()}
 
     def clear_tracked(self) -> None:
         self._tracked = {}
 
     def set_tracked(self, tracked: dict[str, dict[str, Any]]) -> None:
-        self._tracked = tracked
+        self._tracked = {key: self._normalize_tracked(value) for key, value in tracked.items()}
 
     def enable_most_tracked(self) -> None:
         self._most_tracked = {}
@@ -187,16 +214,22 @@ class FlightProcessor:
         self._most_tracked = None
 
     def add_track(self, number: str) -> dict | None:
-        found = self._find_flight(number.upper())
+        query = number.upper()
+        found = self._find_flight(query)
         if not found:
             return None
+        found['tracked_query'] = query.strip()
+        found['segment_state'] = self._default_state(found)
         found = {found.get('id'): found}
         self._tracked = (self._tracked | found) if self._tracked else found
 
         return found
 
     def remove_track(self, number: str) -> dict | None:
-        number = number.upper()
+        number = number.upper().strip()
+        for flight_id, flight in self._tracked.items():
+            if number == flight.get('tracked_query'):
+                return self._tracked.pop(flight_id)
         for flight_id, flight in self._tracked.items():
             if (number == flight.get('aircraft_registration') or
                     number == flight.get('flight_number') or
@@ -235,113 +268,59 @@ class FlightProcessor:
                         self._entered.append(flight)
                         self._event_manager.add_event(EVENT_ENTRY, flight)
 
-    _GATE_LIFECYCLE_KEYS = (
-        'was_airborne',
-        'has_landed',
-        'gate_arrived_sent',
-        'landed_event_sent',
-        'require_airborne_for_arrival',
-    )
+    # Tracked keys that belong to the entry, not to one FR24 payload: they are
+    # carried onto every new record of the same entry.
+    _TRACKED_META_KEYS = ('tracked_by', 'tracked_query', 'completed_ids')
+    _MISSING_KEYS = ('arrival_feed_misses', 'missing_since', 'missing_probe_at')
+
+    def _fire_tracked(self, event: str, flight: dict[str, Any], **extra: Any) -> None:
+        # Events are fired after the cycle; the entry keeps changing until then.
+        self._event_manager.add_event(event, {**flight, **extra})
 
     @staticmethod
-    def _has_arrived_evidence(flight: dict[str, Any]) -> bool:
-        """True when the tracked flight has actually landed this segment.
-
-        Presence in the live feed alone is not enough: ADS-B gaps (e.g. Bay of
-        Bengal) make flights disappear mid-air. Private/GA often lack
-        time_real_arrival, so has_landed (from on_ground after being airborne)
-        is the primary signal; time_real_arrival is an airline-only bonus.
-
-        After left_gate, require_airborne_for_arrival ignores a sticky
-        time_real_arrival until this segment has been airborne (#276). Without
-        that flag (restart / track-after-landing), time_real_arrival alone is
-        still enough so landed/arrived_gate are not missed.
-        """
-        if flight.get('has_landed'):
-            return True
-        if flight.get('time_real_arrival') is None:
-            return False
-        if flight.get('require_airborne_for_arrival') and not flight.get('was_airborne'):
-            return False
-        return True
+    def _flight_stub(flight_id: str, latitude=None, longitude=None) -> Flight:
+        data = [None] * 20
+        data[1] = latitude
+        data[2] = longitude
+        data[13] = []
+        return Flight(flight_id, data)
 
     @staticmethod
-    def _reset_gate_lifecycle(flight: dict[str, Any], on_ground=None) -> None:
-        """Start a new departure segment after leaving the gate."""
-        flight['has_landed'] = False
-        flight['gate_arrived_sent'] = False
-        flight['landed_event_sent'] = False
-        # FR24 may keep the previous segment's arrival timestamp on the same
-        # airframe until the next departure; ignore it until airborne again.
-        flight['require_airborne_for_arrival'] = True
-        if on_ground is None:
-            on_ground = flight.get('on_ground')
-        flight['was_airborne'] = to_int(on_ground) == 0
+    def _derive_query(flight: dict[str, Any]) -> str | None:
+        """What the user asked to track; saved before tracked_query, it is the tracked_by field."""
+        query = flight.get('tracked_query') or flight.get(flight.get('tracked_by') or '')
+        return str(query).strip().upper() if query else None
 
     @staticmethod
-    def _copy_gate_lifecycle(source: dict[str, Any], target: dict[str, Any]) -> None:
-        """Preserve sticky gate flags across stub / search replacements."""
-        for key in FlightProcessor._GATE_LIFECYCLE_KEYS:
-            if source.get(key) and not target.get(key):
-                target[key] = source.get(key)
+    def _initial_state(flight: dict[str, Any]) -> str | None:
+        """Segment state of a flight first seen without its history."""
+        ground = to_int(flight.get('on_ground'))
+        if ground == 0:
+            return SEGMENT_AIRBORNE
+        if ground == 1:
+            if flight.get('time_real_arrival') is not None:
+                return SEGMENT_LANDED
+            return SEGMENT_DEPARTED
+        return None
 
-    def _maybe_fire_left_gate(
-            self,
-            previous_type: str | None,
-            flight: dict[str, Any],
-            previous: dict[str, Any] | None = None,
-    ) -> None:
-        """Fire left_gate only on schedule/aircraft → live (not live reappear).
+    @classmethod
+    def _default_state(cls, flight: dict[str, Any]) -> str | None:
+        if flight.get('tracked_type') == 'schedule':
+            return SEGMENT_SCHEDULED
+        if flight.get('tracked_type') == 'live':
+            return cls._initial_state(flight)
+        return None
 
-        Skip when this FR24 flight has already completed arrival: parked ADS-B
-        after landing must not look like a new departure (#276 / SQ327).
-        When *previous* is the same FR24 id and already arrived, restore those
-        flags onto *flight* instead of treating a stripped stub as a new
-        departure (#317 BA304).
-        """
-        if flight.get('tracked_type') != 'live':
-            return
-        if previous_type not in ('schedule', 'aircraft'):
-            return
-        if previous and previous.get('id') == flight.get('id'):
-            if previous.get('gate_arrived_sent') or previous.get('has_landed'):
-                self._copy_gate_lifecycle(previous, flight)
-                return
-        if flight.get('gate_arrived_sent') or flight.get('has_landed'):
-            return
-        self._event_manager.add_event(EVENT_TRACKED_LEFT_GATE, flight)
-        self._reset_gate_lifecycle(flight)
-
-    def _maybe_fire_arrival_events(self, flight: dict[str, Any]) -> None:
-        """Emit landed (if missed) then arrived_gate once for this segment."""
-        if flight.get('gate_arrived_sent'):
-            return
-        # Live feed often drops the aircraft before on_ground 0→1 is polled;
-        # treat arrival evidence as landed so automations still fire (#276).
-        if not flight.get('landed_event_sent'):
-            flight['has_landed'] = True
-            flight['was_airborne'] = True
-            flight['landed_event_sent'] = True
-            self._event_manager.add_event(EVENT_TRACKED_LANDED, flight)
-        self._event_manager.add_event(EVENT_TRACKED_ARRIVED_GATE, flight)
-        flight['gate_arrived_sent'] = True
-
-    @staticmethod
-    def _ready_for_gate_arrival(flight: dict[str, Any]) -> bool:
-        """Whether absence from the live feed may mean arrived_gate.
-
-        *flight* must already include the current miss in arrival_feed_misses.
-        Brief mid-taxi ADS-B gaps after landing must not fire arrived_gate
-        (#317 BA304). High last ground speed needs a longer absence; airline
-        time_real_arrival uses the base threshold (stale taxi speed is common).
-        """
-        misses = int(flight.get('arrival_feed_misses') or 0)
-        needed = ARRIVAL_FEED_MISS_THRESHOLD
-        if flight.get('time_real_arrival') is None:
-            speed = to_int(flight.get('ground_speed'))
-            if speed is not None and speed > TAXI_ARRIVAL_MAX_SPEED:
-                needed = ARRIVAL_FEED_MISS_THRESHOLD + 2
-        return misses >= needed
+    @classmethod
+    def _normalize_tracked(cls, flight: dict[str, Any]) -> dict[str, Any]:
+        """Fill tracked_query / segment_state of an entry restored without them."""
+        flight = dict(flight)
+        query = cls._derive_query(flight)
+        if query:
+            flight['tracked_query'] = query
+        if 'segment_state' not in flight:
+            flight['segment_state'] = cls._default_state(flight)
+        return flight
 
     @staticmethod
     def _identity_keys(*values: Any) -> set[str]:
@@ -360,311 +339,471 @@ class FlightProcessor:
             getattr(obj, 'flight_number', None),
         )
 
+    @staticmethod
+    def _is_number_tracked(entry: dict[str, Any]) -> bool:
+        return entry.get('tracked_by') in ('flight_number', 'callsign')
+
     @classmethod
-    def _registration_live_allowed(
-            cls,
-            previous: dict[str, Any],
-            obj: Flight,
-            live_flight: dict[str, Any] | None = None,
-            *,
-            require_identity: bool = False,
-    ) -> bool:
-        """Whether a live feed hit for this registration may replace *previous*.
+    def _expected_identities(cls, entry: dict[str, Any]) -> set[str]:
+        """Identities a number/callsign entry accepts: the query plus its pair.
 
-        aircraft_registration tracking follows the airframe across sectors.
-        flight_number / callsign tracking must keep the same service — otherwise
-        SQ306 silently becomes SQ305 when the same REG turns around (#317).
-
-        Before details are fetched, an empty feed identity defers (returns True)
-        so get_flight_details can resolve the service. After a details attempt,
-        pass require_identity=True: missing number/callsign must not follow the
-        REG onto a new FR24 id (details cooldown used to allow SQ237→SQ106).
+        The registration only tells where to look for the live position; the
+        service is what the user asked for, so SQ306 never becomes SQ305 (#317).
         """
-        tracked_by = previous.get('tracked_by')
-        if tracked_by == 'aircraft_registration':
-            return True
-        if tracked_by not in ('flight_number', 'callsign'):
-            return True
+        known = cls._number_track_identities(entry)
+        query = entry.get('tracked_query')
+        if not query:
+            return known
+        return known | {query} if query in known else {query}
 
-        expected = cls._number_track_identities(previous)
-        if not expected:
-            return True
+    @staticmethod
+    def _ready_for_gate_arrival(flight: dict[str, Any]) -> bool:
+        """Whether absence from the live feed after landing means arrived_gate.
 
-        actual = cls._feed_identities(obj)
-        if live_flight is not None:
-            actual |= cls._number_track_identities(live_flight)
-        if not actual:
-            return not require_identity
-        return bool(expected & actual)
+        *flight* must already include the current miss in arrival_feed_misses.
+        Brief mid-taxi ADS-B gaps after landing must not fire arrived_gate
+        (#317 BA304). High last ground speed needs a longer absence; airline
+        time_real_arrival uses the base threshold (stale taxi speed is common).
+        """
+        misses = int(flight.get('arrival_feed_misses') or 0)
+        needed = ARRIVAL_FEED_MISS_THRESHOLD
+        if flight.get('time_real_arrival') is None:
+            speed = to_int(flight.get('ground_speed'))
+            if speed is not None and speed > TAXI_ARRIVAL_MAX_SPEED:
+                needed = ARRIVAL_FEED_MISS_THRESHOLD + 2
+        return misses >= needed
 
-    def _on_tracked_live_missing(
+    def _start_segment(
             self,
-            flight_id: str,
+            flight: dict[str, Any],
+            previous_type: str | None,
+            previous_state: str | None,
+    ) -> None:
+        """A new FR24 flight id for this entry: left_gate when it was waiting."""
+        waiting = (previous_type in ('schedule', 'aircraft')
+                   or previous_state in (SEGMENT_SCHEDULED,) + SEGMENT_FINISHED)
+        if not waiting:
+            flight['segment_state'] = self._initial_state(flight)
+            return
+        airborne = to_int(flight.get('on_ground')) == 0
+        flight['segment_state'] = SEGMENT_AIRBORNE if airborne else SEGMENT_DEPARTED
+        self._fire_tracked(EVENT_TRACKED_LEFT_GATE, flight)
+
+    def _observe_segment(self, flight: dict[str, Any], last_on_ground) -> None:
+        """Follow on_ground of the current segment: took_off / landed edges."""
+        state = flight.get('segment_state')
+        if state is None:
+            flight['segment_state'] = self._initial_state(flight)
+            return
+        ground = to_int(flight.get('on_ground'))
+        if ground == 0:
+            flight['segment_state'] = SEGMENT_AIRBORNE
+            if state in (SEGMENT_DEPARTED, SEGMENT_LANDED) and to_int(last_on_ground) == 1:
+                self._fire_tracked(EVENT_TRACKED_TOOK_OFF, flight)
+        elif ground == 1 and state == SEGMENT_AIRBORNE:
+            flight['segment_state'] = SEGMENT_LANDED
+            self._fire_tracked(EVENT_TRACKED_LANDED, flight, arrival_source=ARRIVAL_SOURCE_FR24)
+
+    def _finish_segment(
+            self,
+            key: str,
             flight: dict[str, Any],
             flight_ids: set,
             *,
-            airframe_reassigned: bool = False,
+            arrived: bool,
+            source: str = ARRIVAL_SOURCE_FR24,
     ) -> None:
-        """Handle a tracked live flight that is no longer this live feed entry."""
-        if flight.get('live_attempt'):
-            del flight['live_attempt']
-            self._tracked[flight_id] = flight
-            flight_ids.discard(flight_id)
-            return
+        """End the segment: landed (if missed) + arrived_gate, or silently.
 
-        if flight.get('tracked_type') != 'live':
-            if flight.get('tracked_type') == 'aircraft':
-                flight_ids.discard(flight_id)
-            return
-
-        # Still airborne (or never took off): treat missing live data as a
-        # coverage gap / taxi flicker, not gate arrival (#315) — unless we
-        # already know this airframe is flying a different service (#317).
-        if not self._has_arrived_evidence(flight):
-            flight.pop('arrival_feed_misses', None)
-            if airframe_reassigned and flight.get('tracked_by') in (
-                    'flight_number', 'callsign'):
-                # Detach REG and let phase 3 re-resolve the original number.
-                flight = dict(flight)
-                flight.pop('aircraft_registration', None)
-                self._tracked[flight_id] = flight
-                return
-            flight_ids.discard(flight_id)
-            return
-
-        # Post-landing ADS-B gaps mid-taxi look like "gone from feed" but the
-        # aircraft is still moving to the gate (BA304 / #317). Wait for a
-        # sustained absence; high last ground speed needs a longer absence.
-        # Airframe already on another service: this segment is done — arrive now.
-        if not airframe_reassigned:
-            flight = dict(flight)
-            flight['arrival_feed_misses'] = int(
-                flight.get('arrival_feed_misses') or 0) + 1
-            self._tracked[flight_id] = flight
-            if not self._ready_for_gate_arrival(flight):
-                flight_ids.discard(flight_id)
-                return
-
-        flight.pop('arrival_feed_misses', None)
-        self._maybe_fire_arrival_events(flight)
-        self._tracked[flight_id] = flight
+        *source* tells how the landing is known; once the segment is `landed`
+        FR24 has reported it.
+        """
+        flight = dict(flight)
+        for name in self._MISSING_KEYS + ('live_attempt',):
+            flight.pop(name, None)
+        if arrived:
+            if flight.get('segment_state') == SEGMENT_AIRBORNE:
+                flight['segment_state'] = SEGMENT_LANDED
+                self._fire_tracked(EVENT_TRACKED_LANDED, flight, arrival_source=source)
+            else:
+                source = ARRIVAL_SOURCE_FR24
+            flight['segment_state'] = SEGMENT_ARRIVED
+            self._fire_tracked(EVENT_TRACKED_ARRIVED_GATE, flight, arrival_source=source)
+        else:
+            flight['segment_state'] = SEGMENT_LOST
+        flight_id = flight.get('id')
+        if flight_id:
+            completed = [i for i in flight.get('completed_ids') or [] if i != flight_id]
+            flight['completed_ids'] = (completed + [flight_id])[-TRACKED_COMPLETED_IDS_MAX:]
 
         if self._auto_cleanup:
-            del self._tracked[flight_id]
-            flight_ids.discard(flight_id)
+            self._tracked.pop(key, None)
+            flight_ids.discard(key)
             return
 
         if flight.get('tracked_by') == 'aircraft_registration':
             # fr24 search doesnt show schedule for aircraft registration - waiting live flight
             stub = {
-                        'id': flight_id,
-                        'latitude': flight.get('latitude'),
-                        'longitude': flight.get('longitude'),
-                        'altitude': flight.get('altitude'),
-                        'aircraft_icao_24bit': flight.get('aircraft_icao_24bit'),
-                        'on_ground': flight.get('on_ground'),
-                        'aircraft_category': flight.get('aircraft_category'),
-                        'aircraft_registration': flight.get('aircraft_registration'),
-                        'aircraft_photo_small': flight.get('aircraft_photo_small'),
-                        'aircraft_photo_medium': flight.get('aircraft_photo_medium'),
-                        'aircraft_photo_large': flight.get('aircraft_photo_large'),
-                        'aircraft_model': flight.get('aircraft_model'),
-                        'aircraft_code': flight.get('aircraft_code'),
-                        'airline': flight.get('airline'),
-                        'airline_short': flight.get('airline_short'),
-                        'airline_iata': flight.get('airline_iata'),
-                        'airline_icao': flight.get('airline_icao'),
-                        'airport_origin_name': flight.get('airport_destination_name'),
-                        'airport_origin_code_iata': flight.get('airport_destination_code_iata'),
-                        'airport_origin_code_icao': flight.get('airport_destination_code_icao'),
-                        'airport_origin_country_name': flight.get('airport_destination_country_name'),
-                        'airport_origin_country_code': flight.get('airport_destination_country_code'),
-                        'airport_origin_city': flight.get('airport_destination_city'),
-                        'airport_origin_timezone_offset': flight.get('airport_destination_timezone_offset'),
-                        'airport_origin_timezone_abbr': flight.get('airport_destination_timezone_abbr'),
-                        'airport_origin_terminal': None,
-                        'airport_origin_gate': None,
-                        'airport_origin_baggage': None,
-                        'airport_origin_latitude': flight.get('airport_destination_latitude'),
-                        'airport_origin_longitude': flight.get('airport_destination_longitude'),
-                        'tracked_by': 'aircraft_registration',
-                        'tracked_type': 'aircraft',
-                        # Keep arrival completion so a brief post-landing
-                        # ADS-B reappear cannot fire left_gate (#276).
-                        'time_real_arrival': flight.get('time_real_arrival'),
+                'id': flight_id,
+                'latitude': flight.get('latitude'),
+                'longitude': flight.get('longitude'),
+                'altitude': flight.get('altitude'),
+                'aircraft_icao_24bit': flight.get('aircraft_icao_24bit'),
+                'on_ground': flight.get('on_ground'),
+                'aircraft_category': flight.get('aircraft_category'),
+                'aircraft_registration': flight.get('aircraft_registration'),
+                'aircraft_photo_small': flight.get('aircraft_photo_small'),
+                'aircraft_photo_medium': flight.get('aircraft_photo_medium'),
+                'aircraft_photo_large': flight.get('aircraft_photo_large'),
+                'aircraft_model': flight.get('aircraft_model'),
+                'aircraft_code': flight.get('aircraft_code'),
+                'airline': flight.get('airline'),
+                'airline_short': flight.get('airline_short'),
+                'airline_iata': flight.get('airline_iata'),
+                'airline_icao': flight.get('airline_icao'),
+                'airport_origin_name': flight.get('airport_destination_name'),
+                'airport_origin_code_iata': flight.get('airport_destination_code_iata'),
+                'airport_origin_code_icao': flight.get('airport_destination_code_icao'),
+                'airport_origin_country_name': flight.get('airport_destination_country_name'),
+                'airport_origin_country_code': flight.get('airport_destination_country_code'),
+                'airport_origin_city': flight.get('airport_destination_city'),
+                'airport_origin_timezone_offset': flight.get('airport_destination_timezone_offset'),
+                'airport_origin_timezone_abbr': flight.get('airport_destination_timezone_abbr'),
+                'airport_origin_terminal': None,
+                'airport_origin_gate': None,
+                'airport_origin_baggage': None,
+                'airport_origin_latitude': flight.get('airport_destination_latitude'),
+                'airport_origin_longitude': flight.get('airport_destination_longitude'),
+                'time_real_arrival': flight.get('time_real_arrival'),
+                'tracked_by': 'aircraft_registration',
+                'tracked_type': 'aircraft',
+                'tracked_query': flight.get('tracked_query'),
+                'segment_state': flight['segment_state'],
+                'completed_ids': flight.get('completed_ids'),
             }
-            self._copy_gate_lifecycle(flight, stub)
-            self._tracked[flight_id] = stub
-            flight_ids.discard(flight_id)
+            self._tracked[key] = stub
+            flight_ids.discard(key)
             return
 
-        # Flight-number tracking: allow phase 3 to refresh schedule for the
-        # next segment. left_gate stays blocked while gate_arrived_sent /
-        # has_landed remain set on this FR24 flight id.
-        if airframe_reassigned:
+        # Flight number / callsign: the next segment is found by search
+        # (phase 3); the airframe may fly anything else meanwhile.
+        flight.pop('aircraft_registration', None)
+        flight['tracked_type'] = 'schedule'
+        self._tracked[key] = flight
+
+    @staticmethod
+    def _arrival_status(details: Any) -> tuple[bool, bool | None, Any]:
+        """(landed, live, time_real_arrival) from a raw FR24 details payload."""
+        if not isinstance(details, dict):
+            return False, None, None
+        live = get_value(details, ['status', 'live'])
+        text = str(get_value(details, ['status', 'generic', 'status', 'text']) or '').lower()
+        kind = str(get_value(details, ['status', 'generic', 'status', 'type']) or '').lower()
+        real_arrival = get_value(details, ['time', 'real', 'arrival'])
+        landed = real_arrival is not None or (text == 'landed' and kind in ('', 'arrival'))
+        if not landed and live is False:
+            trail = details.get('trail') or []
+            newest = trail[0] if trail and isinstance(trail[0], dict) else {}
+            landed = to_int(newest.get('alt')) == 0
+        return landed, live if isinstance(live, bool) else None, real_arrival
+
+    def _probe_arrival(self, flight: dict[str, Any], missing_for: float, now: float) -> str | None:
+        """Ask FR24 about a vanished flight by id: 'landed', 'arrived' or None."""
+        if missing_for < TRACKED_MISSING_PROBE_DELAY:
+            return None
+        probed_at = flight.get('missing_probe_at')
+        if probed_at is not None and now - probed_at < TRACKED_MISSING_PROBE_INTERVAL:
+            return None
+        if not flight.get('id') or endpoint_in_cooldown('get_flight_details'):
+            return None
+        flight['missing_probe_at'] = now
+        try:
+            details = self._client.get_flight_details(self._flight_stub(flight['id']))
+        except Exception:
+            # Client already logged and opened the endpoint cooldown.
+            return None
+        landed, live, real_arrival = self._arrival_status(details)
+        if real_arrival is not None:
+            flight['time_real_arrival'] = real_arrival
+        if not landed:
+            return None
+        return 'landed' if live else 'arrived'
+
+    @staticmethod
+    def _stale_at(flight: dict[str, Any]) -> float:
+        """When a missing flight that FR24 never confirmed leaves `live`."""
+        since = flight['missing_since']
+        latest = since + TRACKED_STALE_MAX_SECONDS
+        arrival = to_int(flight.get('time_estimated_arrival') or flight.get('time_scheduled_arrival'))
+        if arrival is None:
+            return latest
+        return min(latest, max(since + TRACKED_STALE_MIN_SECONDS, arrival + TRACKED_STALE_AFTER_ARRIVAL))
+
+    def _on_tracked_live_missing(
+            self,
+            key: str,
+            flight: dict[str, Any],
+            flight_ids: set,
+            now: float,
+    ) -> None:
+        """Handle a tracked live flight that is not in the live feed this cycle."""
+        if flight.get('live_attempt'):
             flight = dict(flight)
-            flight.pop('aircraft_registration', None)
-            self._tracked[flight_id] = flight
+            del flight['live_attempt']
+            flight.setdefault('missing_since', now)
+            self._tracked[key] = flight
+            flight_ids.discard(key)
+            return
+
+        if flight.get('tracked_type') != 'live':
+            if flight.get('tracked_type') == 'aircraft':
+                flight_ids.discard(key)
+            return
+
+        flight = dict(flight)
+        flight.setdefault('missing_since', now)
+        self._tracked[key] = flight
+        missing_for = now - flight['missing_since']
+        state = flight.get('segment_state')
+
+        # Still airborne when last seen: a coverage gap (Bay of Bengal, #315)
+        # or a landing below coverage (#371). Only evidence ends the segment.
+        if state == SEGMENT_AIRBORNE:
+            probe = None
+            if flight.get('time_real_arrival') is None:
+                probe = self._probe_arrival(flight, missing_for, now)
+            if probe == 'arrived':
+                self._finish_segment(key, flight, flight_ids, arrived=True)
+                return
+            if probe == 'landed' or flight.get('time_real_arrival') is not None:
+                flight['segment_state'] = state = SEGMENT_LANDED
+                self._fire_tracked(EVENT_TRACKED_LANDED, flight, arrival_source=ARRIVAL_SOURCE_FR24)
+
+        # Post-landing ADS-B gaps mid-taxi look like "gone from feed" but the
+        # aircraft is still moving to the gate (BA304 / #317). Wait for a
+        # sustained absence; high last ground speed needs a longer absence.
+        if state == SEGMENT_LANDED:
+            flight['arrival_feed_misses'] = int(flight.get('arrival_feed_misses') or 0) + 1
+            if self._ready_for_gate_arrival(flight):
+                self._finish_segment(key, flight, flight_ids, arrived=True)
+                return
+
+        if now >= self._stale_at(flight):
+            self._finish_segment(key, flight, flight_ids, arrived=False)
+            return
+        flight_ids.discard(key)
+
+    def _on_airframe_reassigned(self, key: str, flight: dict[str, Any], flight_ids: set) -> None:
+        """The airframe flies another service: this entry's segment is over."""
+        state = flight.get('segment_state')
+        source = ARRIVAL_SOURCE_FR24
+        if state == SEGMENT_AIRBORNE and flight.get('time_real_arrival') is None:
+            flight = dict(flight)
+            flight.pop('missing_probe_at', None)
+            # The segment ends either way; FR24 only confirms how it ended.
+            if self._probe_arrival(flight, TRACKED_MISSING_PROBE_DELAY, time()) is None:
+                source = ARRIVAL_SOURCE_INFERRED
+        self._finish_segment(key, flight, flight_ids, arrived=state != SEGMENT_DEPARTED, source=source)
+
+    @staticmethod
+    def _consume(reg_to_keys: dict[str, list[str]], registration, key: str) -> None:
+        keys = reg_to_keys.get(registration)
+        if keys and key in keys:
+            keys.remove(key)
+
+    def _apply_tracked_live(
+            self,
+            key: str,
+            entry: dict[str, Any],
+            obj: Flight,
+            reg_to_keys: dict[str, list[str]],
+            flight_ids: set,
+            seen_queries: set,
+    ) -> bool:
+        """Apply one live feed hit to *entry*; False lets another entry try it."""
+        registration = getattr(obj, 'registration', None)
+        state = entry.get('segment_state')
+        completed = list(entry.get('completed_ids') or [])
+        resumed = obj.id in completed
+        if resumed and to_int(obj.on_ground) != 0:
+            # Parked aircraft still transmitting on a finished segment (#276).
+            self._consume(reg_to_keys, registration, key)
+            return True
+
+        new_segment = (entry.get('id') != obj.id
+                       or state in (SEGMENT_SCHEDULED,) + SEGMENT_FINISHED)
+        in_progress = entry.get('tracked_type') == 'live' and state in SEGMENT_IN_PROGRESS
+        number_tracked = new_segment and self._is_number_tracked(entry)
+        feed_identities = self._feed_identities(obj)
+        expected = self._expected_identities(entry)
+        if number_tracked and feed_identities and not feed_identities & expected:
+            if in_progress:
+                self._consume(reg_to_keys, registration, key)
+                self._on_airframe_reassigned(key, entry, flight_ids)
+            return False
+
+        if (in_progress and entry.get('id') != obj.id and not self._is_number_tracked(entry)
+                and (state == SEGMENT_LANDED or to_int(obj.on_ground) == 1)):
+            # The airframe is on the ground under a new id: the previous flight
+            # has ended. A new id in the air may be FR24 splitting the same one.
+            self._on_airframe_reassigned(key, entry, flight_ids)
+            stub = self._tracked.get(key)
+            if stub is None:
+                self._consume(reg_to_keys, registration, key)
+                return True
+            return self._apply_tracked_live(key, stub, obj, reg_to_keys, flight_ids, seen_queries)
+
+        if new_segment:
+            previous = {name: entry[name] for name in ('tracked_type',) + self._TRACKED_META_KEYS
+                        if entry.get(name) is not None}
+            last_on_ground = None
+        else:
+            previous = entry
+            last_on_ground = entry.get('on_ground')
+        flight = self._update_flights_data(obj, previous, FlightType.TRACKED)
+        if not flight:
+            return False
+
+        if number_tracked:
+            identities = feed_identities | self._number_track_identities(flight)
+            if not identities:
+                # Details are unavailable: keep the entry until they work.
+                self._consume(reg_to_keys, registration, key)
+                flight_ids.discard(key)
+                return True
+            if not identities & expected:
+                if in_progress:
+                    self._consume(reg_to_keys, registration, key)
+                    self._on_airframe_reassigned(key, entry, flight_ids)
+                return False
+
+        self._consume(reg_to_keys, registration, key)
+        if key != flight['id']:
+            self._tracked.pop(key, None)
+            flight_ids.discard(key)
+        for name in self._TRACKED_META_KEYS:
+            if entry.get(name) is not None:
+                flight[name] = entry[name]
+        flight['live_attempt'] = 1
+        flight['tracked_type'] = 'live'
+        for name in self._MISSING_KEYS:
+            flight.pop(name, None)
+
+        if resumed:
+            # A segment finished by inference is flying again: carry on quietly.
+            completed.remove(obj.id)
+            flight['completed_ids'] = completed
+            flight['segment_state'] = SEGMENT_AIRBORNE
+        elif new_segment:
+            self._start_segment(flight, entry.get('tracked_type'), state)
+        else:
+            self._observe_segment(flight, last_on_ground)
+
+        self._tracked[flight['id']] = flight
+        flight_ids.discard(flight['id'])
+        if flight.get('tracked_query'):
+            seen_queries.add(flight['tracked_query'])
+        return True
+
+    def _refresh_tracked_by_search(self, key: str, seen_queries: set) -> None:
+        """Re-resolve an entry that is not live by what the user asked to track."""
+        entry = self._tracked.get(key)
+        if not entry:
+            return
+        query = entry.get('tracked_query')
+        if not query or query in seen_queries:
+            del self._tracked[key]
+            return
+        found = self._find_flight(query)
+        if not found:
+            return
+        completed = entry.get('completed_ids') or []
+        if found.get('id') in completed:
+            # FR24 still lists the finished segment (parked, transmitting).
+            return
+
+        previous_type = entry.get('tracked_type')
+        state = entry.get('segment_state')
+        same_segment = found.get('id') == entry.get('id')
+        found['tracked_query'] = query
+        found['tracked_by'] = found.get('tracked_by') or entry.get('tracked_by')
+        if completed:
+            found['completed_ids'] = completed
+
+        if found.get('tracked_type') == 'schedule':
+            # Copy origin and destination airports info
+            keys_to_copy = [
+                'airport_origin_name', 'airport_origin_code_iata', 'airport_origin_code_icao',
+                'airport_origin_country_name', 'airport_origin_country_code',
+                'airport_origin_city', 'airport_origin_timezone_offset',
+                'airport_origin_timezone_abbr', 'airport_origin_terminal',
+                'airport_origin_gate', 'airport_origin_baggage',
+                'airport_origin_latitude', 'airport_origin_longitude',
+                'airport_destination_name', 'airport_destination_code_iata',
+                'airport_destination_code_icao', 'airport_destination_country_name',
+                'airport_destination_country_code', 'airport_destination_city',
+                'airport_destination_timezone_offset', 'airport_destination_timezone_abbr',
+                'airport_destination_terminal', 'airport_destination_gate',
+                'airport_destination_baggage', 'airport_destination_latitude',
+                'airport_destination_longitude',
+            ]
+            for name in keys_to_copy:
+                if name in entry:
+                    found[name] = entry[name]
+            found['segment_state'] = SEGMENT_SCHEDULED
+        elif found.get('tracked_type') == 'live':
+            if same_segment and state in SEGMENT_IN_PROGRESS:
+                found['segment_state'] = state
+            else:
+                self._start_segment(found, previous_type, state)
+        else:
+            found['segment_state'] = None
+
+        if key != found.get('id'):
+            del self._tracked[key]
+        self._tracked[found.get('id')] = found
 
     def update_flights_tracked(self) -> None:
         if not self._tracked:
             return
 
-        current_flights = []
+        now = time()
+        self._tracked = {
+            key: flight if 'segment_state' in flight and flight.get('tracked_query')
+            else self._normalize_tracked(flight)
+            for key, flight in self._tracked.items()
+        }
+        seen_queries: set[str] = set()
         flight_ids = set(self._tracked.keys())
-        reg_to_id = {f.get('aircraft_registration'): f.get('id') for f in self._tracked.values() if
-                     f.get('aircraft_registration')}
+        reg_to_keys: dict[str, list[str]] = {}
+        for key, flight in self._tracked.items():
+            if flight.get('aircraft_registration'):
+                reg_to_keys.setdefault(flight['aircraft_registration'], []).append(key)
 
         # Firstly checking live flights
-        if reg_to_id:
-            flights = self._client.get_flights(registration=','.join(reg_to_id.keys()))
+        if reg_to_keys:
+            flights = self._client.get_flights(registration=','.join(reg_to_keys.keys()))
             for obj in flights:
-                previous = self._tracked.get(obj.id, {})
-                registration = getattr(obj, 'registration', None)
-                old_flight_id = reg_to_id.get(registration) if registration else None
-                if not previous and old_flight_id:
-                    previous = self._tracked.get(old_flight_id, {})
-                previous_full = previous
-                # Same airframe, different flight number/callsign: do not follow
-                # the REG onto the next sector when tracking by number (#317).
-                if (
-                        previous_full
-                        and previous_full.get('id') not in (None, obj.id)
-                        and not self._registration_live_allowed(previous_full, obj)
-                ):
-                    if registration in reg_to_id:
-                        reg_to_id.pop(registration)
-                    self._on_tracked_live_missing(
-                        previous_full['id'],
-                        self._tracked[previous_full['id']],
-                        flight_ids,
-                        airframe_reassigned=True,
-                    )
-                    continue
-                # New FR24 flight id for the same registration: keep tracking meta
-                # only (lifecycle flags belong to the previous segment).
-                if previous and previous.get('id') not in (None, obj.id):
-                    previous = {
-                        key: previous.get(key)
-                        for key in ('tracked_by', 'tracked_type')
-                        if previous.get(key) is not None
-                    }
-                previous_type = previous.get('tracked_type')
-                flight = self._update_flights_data(obj, previous, FlightType.TRACKED)
-                if flight:
-                    id_changed = (
-                        bool(previous_full)
-                        and previous_full.get('id') not in (None, obj.id)
-                    )
-                    if id_changed:
-                        number_tracked = previous_full.get('tracked_by') in (
-                            'flight_number', 'callsign')
-                        # Stripped previous + failed details has no service
-                        # identity — keep the original entry until details work.
-                        if number_tracked and not self._number_track_identities(
-                                flight):
-                            if registration in reg_to_id:
-                                reg_to_id.pop(registration, None)
-                            continue
-                        # Details may reveal a different service than the feed.
-                        if not self._registration_live_allowed(
-                                previous_full,
-                                obj,
-                                flight,
-                                require_identity=True,
-                        ):
-                            if registration in reg_to_id:
-                                reg_to_id.pop(registration, None)
-                            self._on_tracked_live_missing(
-                                previous_full['id'],
-                                self._tracked[previous_full['id']],
-                                flight_ids,
-                                airframe_reassigned=True,
-                            )
-                            continue
-                    registration = flight.get('aircraft_registration')
-                    if registration in reg_to_id:
-                        old_flight_id = reg_to_id.pop(registration)
-                    if old_flight_id and old_flight_id != flight.get('id'):
-                        self._tracked.pop(old_flight_id, None)
-                    # mark that flight has updated
-                    flight['live_attempt'] = 1
-                    if not flight.get('tracked_type'):
-                        flight['tracked_type'] = 'live'
-                    flight.pop('arrival_feed_misses', None)
-                    self._tracked[obj.id] = flight
-                    flight_ids.discard(old_flight_id)
-                    flight_ids.discard(obj.id)
-                    same_segment = (
-                        previous_full.get('id') in (None, obj.id)
-                        if previous_full else True
-                    )
-                    self._maybe_fire_left_gate(
-                        previous_type,
-                        flight,
-                        previous=previous_full if same_segment else None,
-                    )
-                    if flight.get('flight_number'):
-                        current_flights.append(flight.get('flight_number'))
-                    if flight.get('callsign'):
-                        current_flights.append(flight.get('callsign'))
+                if obj.id in self._tracked:
+                    keys = [obj.id]
+                else:
+                    keys = list(reg_to_keys.get(getattr(obj, 'registration', None)) or [])
+                for key in keys:
+                    entry = self._tracked.get(key)
+                    if entry is not None and self._apply_tracked_live(
+                            key, entry, obj, reg_to_keys, flight_ids, seen_queries):
+                        break
 
         # Secondly checking flights that were live recently
-        for flight_id in reg_to_id.values():
-            flight = self._tracked[flight_id]
-            self._on_tracked_live_missing(flight_id, flight, flight_ids)
+        for keys in reg_to_keys.values():
+            for key in list(keys):
+                flight = self._tracked.get(key)
+                if flight is not None:
+                    self._on_tracked_live_missing(key, flight, flight_ids, now)
 
         # Thirdly checking scheduled flights
-        for flight_id in list(flight_ids):
-            flight = self._tracked.get(flight_id)
-            if not flight:
-                continue
-
-            number = flight.get('flight_number') or flight.get('callsign')
-            if not number or number in current_flights:
-                del self._tracked[flight_id]
-                continue
-            previous_type = flight.get('tracked_type')
-            found = self._find_flight(number)
-            if found:
-                if found.get('tracked_type') == 'schedule':
-                    # Copy origin and destination airports info
-                    keys_to_copy = [
-                        'airport_origin_name', 'airport_origin_code_iata', 'airport_origin_code_icao',
-                        'airport_origin_country_name', 'airport_origin_country_code',
-                        'airport_origin_city', 'airport_origin_timezone_offset',
-                        'airport_origin_timezone_abbr', 'airport_origin_terminal',
-                        'airport_origin_gate', 'airport_origin_baggage',
-                        'airport_origin_latitude', 'airport_origin_longitude',
-                        'airport_destination_name', 'airport_destination_code_iata',
-                        'airport_destination_code_icao', 'airport_destination_country_name',
-                        'airport_destination_country_code', 'airport_destination_city',
-                        'airport_destination_timezone_offset', 'airport_destination_timezone_abbr',
-                        'airport_destination_terminal', 'airport_destination_gate',
-                        'airport_destination_baggage', 'airport_destination_latitude',
-                        'airport_destination_longitude',
-                    ]
-                    for key in keys_to_copy:
-                        if key in flight:
-                            found[key] = flight[key]
-                    # New FR24 id = next segment; same id after arrival must keep
-                    # completion flags so schedule↔live flicker cannot reset them.
-                    if found.get('id') != flight.get('id') or not flight.get('gate_arrived_sent'):
-                        self._reset_gate_lifecycle(found, on_ground=1)
-                    else:
-                        self._copy_gate_lifecycle(flight, found)
-                if flight_id != found.get('id'):
-                    del self._tracked[flight_id]
-                # Carry gate lifecycle onto a still-live search hit
-                if found.get('tracked_type') == 'live':
-                    self._copy_gate_lifecycle(flight, found)
-                self._tracked[found.get('id')] = found
-                same_segment = flight.get('id') == found.get('id')
-                self._maybe_fire_left_gate(
-                    previous_type,
-                    found,
-                    previous=flight if same_segment else None,
-                )
+        for key in list(flight_ids):
+            self._refresh_tracked_by_search(key, seen_queries)
 
     def _find_flight(self, number: str) -> dict[str, Any] | None:
         flights = self._client.search(number)
@@ -678,11 +817,7 @@ class FlightProcessor:
             'aircraft_registration': found.get('aircraft_registration'),
         }
         if found.get('tracked_type') == 'live':
-            data = [None] * 20
-            data[1] = found.get('lat')
-            data[2] = found.get('lon')
-            data[13] = []
-            flight = Flight(found.get('id'), data)
+            flight = self._flight_stub(found.get('id'), found.get('lat'), found.get('lon'))
             flight.registration = found.get('reg')
             flight.callsign = found.get('callsign')
             try:
@@ -836,45 +971,18 @@ class FlightProcessor:
                 obj.longitude,
             )
             # Add information for additional tracked flights
-            if previous.get('tracked_by'):
-                flight['tracked_by'] = previous.get('tracked_by')
+            for key in self._TRACKED_META_KEYS:
+                if previous.get(key) is not None:
+                    flight[key] = previous[key]
             if previous.get('tracked_type'):
                 flight['tracked_type'] = 'live'
-            self._apply_gate_lifecycle(flight, previous, obj.on_ground)
-            self._takeoff_and_landing(flight, last_position, obj.on_ground, sensor_type)
+            if is_same_flight and previous.get('segment_state') is not None:
+                flight['segment_state'] = previous['segment_state']
+            # Tracked took_off / landed follow the segment model instead.
+            if sensor_type == FlightType.IN_AREA:
+                self._takeoff_and_landing(flight, last_position, obj.on_ground, sensor_type)
 
         return flight
-
-    @staticmethod
-    def _apply_gate_lifecycle(
-            flight: dict[str, Any],
-            previous: dict[str, Any],
-            on_ground,
-    ) -> None:
-        """Track airborne/landed sticky flags for gate events (#315).
-
-        was_airborne: seen in the air this segment (or restored mid-flight).
-        has_landed: back on ground after being airborne (works for private/GA
-        without time_real_arrival). Pre-departure taxi keeps both false so a
-        live-feed flicker cannot look like arrived_gate.
-        """
-        was_airborne = bool(previous.get('was_airborne'))
-        has_landed = bool(previous.get('has_landed'))
-        ground = to_int(on_ground)
-
-        if ground == 0:
-            was_airborne = True
-        elif ground == 1 and was_airborne:
-            has_landed = True
-
-        flight['was_airborne'] = was_airborne
-        flight['has_landed'] = has_landed
-        flight['gate_arrived_sent'] = bool(previous.get('gate_arrived_sent'))
-        flight['landed_event_sent'] = bool(previous.get('landed_event_sent'))
-        # Cleared once airborne so a later airline arrival timestamp counts.
-        flight['require_airborne_for_arrival'] = (
-            bool(previous.get('require_airborne_for_arrival')) and not was_airborne
-        )
 
     def _coordinates_from_trail(self, trail: list | None) -> list[list[float]]:
         """Build chronological [lat, lon] history from FR24 details trail.
@@ -930,19 +1038,10 @@ class FlightProcessor:
         event_map = {
             (FlightType.IN_AREA, 0): EVENT_AREA_TOOK_OFF,  # 0 = ground -> take off
             (FlightType.IN_AREA, 1): EVENT_AREA_LANDED,  # 1 = Flying -> land
-            (FlightType.TRACKED, 0): EVENT_TRACKED_TOOK_OFF,
-            (FlightType.TRACKED, 1): EVENT_TRACKED_LANDED,
         }
 
         event_type = event_map.get((sensor_type, current))
         if event_type:
-            if sensor_type == FlightType.TRACKED:
-                if current == 0:
-                    flight['was_airborne'] = True
-                elif current == 1:
-                    flight['was_airborne'] = True
-                    flight['has_landed'] = True
-                    flight['landed_event_sent'] = True
             self._event_manager.add_event(event_type, flight)
 
     def _get_flight_data(self, flight: dict) -> dict[str, Any] | None:

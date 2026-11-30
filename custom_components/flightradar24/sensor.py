@@ -410,6 +410,7 @@ TRACKED_RECORD_KEYS = (
     "aircraft_registration",
     "tracked_by",
     "tracked_type",
+    "tracked_query",
 )
 
 

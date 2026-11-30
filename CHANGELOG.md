@@ -4,8 +4,27 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The tracked flight attributes `was_airborne`, `has_landed`, `gate_arrived_sent`, `landed_event_sent` and `require_airborne_for_arrival` are removed. Use `segment_state` instead (`scheduled` / `departed` / `airborne` / `landed` / `arrived` / `lost`); update templates and automations that read the old attributes
+- The progress of flights tracked before the update is not carried over: after the update each tracked flight starts from what its current data shows. A flight that is on the ground at that moment (already at the gate, or taxiing out) may fire one extra `flightradar24_tracked_arrived_gate`. The list of tracked flights itself is kept
+
+### Added
+
+- `flightradar24_tracked_landed` / `flightradar24_tracked_arrived_gate` event data has `arrival_source`: `fr24` when FR24 reported the landing, `inferred` when it follows only from the aircraft starting its next flight
+
+### Changed
+
+- Additional tracked flights follow one explicit segment per FR24 flight id (`segment_state`), and every tracked event fires on exactly one transition of it
+- Each tracked entry keeps what was entered in **Add to track** as `tracked_query`; search, **Remove from track** and the flight number / callsign identity check use it, so an entry can no longer drift onto another service of the same aircraft ([#317](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/317))
+
 ### Fixed
 
+- A tracked flight that disappears from the live feed while airborne no longer stays `live` forever: it is looked up by its FR24 id (2 minutes after it vanished, then every 5 minutes), which reports the landing and the real arrival time. A flight tracked by registration also lands once the aircraft shows up on the ground under a new FR24 id. A flight nothing confirms leaves `live` without events 1 hour after its estimated (or scheduled) arrival, at the latest 6 hours after it vanished ([#371](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/371), [#276](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/276))
+- `flightradar24_tracked_landed` / `flightradar24_tracked_arrived_gate` are no longer lost when the aircraft starts its next service before the integration saw it land (e.g. SQ306 → SQ305 at LHR) ([#276](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/276), [#317](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/317))
+- False `flightradar24_tracked_left_gate` after arrival when the parked aircraft keeps transmitting on its finished FR24 id after the entry moved to the next scheduled flight (e.g. QF2051), and a duplicate `flightradar24_tracked_landed` for the same segment ([#276](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/276))
+- Two tracked flight numbers flown by the same aircraft (e.g. QF2051 / QF2052) each keep their own service ([#317](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/317))
+- Tracked event data is the flight as it was when the event happened, not as it was changed later in the same update
 - Config and options form help texts (`radius`, `scan_interval`, `min_altitude`) are translated in Turkish ([#369](https://github.com/AlexandrErohin/home-assistant-flightradar24/pull/369)) and in all other locales (they previously fell back to English)
 
 ## [2.7.0] - 2026-11-26
