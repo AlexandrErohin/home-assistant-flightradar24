@@ -8,6 +8,10 @@
           "latitude": "Szerokość geograficzna",
           "longitude": "Długość geograficzna",
           "scan_interval": "Interwał aktualizacji w sekundach"
+        },
+        "data_description": {
+          "radius": "Promień monitorowanego obszaru w metrach, a nie w kilometrach. Na przykład wpisz 25000 dla promienia 25 km.",
+          "scan_interval": "Jak często odpytywany jest Flightradar24. Krótkie interwały zwiększają prawdopodobieństwo ograniczenia żądań."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Jednostka prędkości wiatru lotniska"
         },
         "data_description": {
+          "radius": "Promień monitorowanego obszaru w metrach, a nie w kilometrach. Na przykład wpisz 25000 dla promienia 25 km.",
+          "scan_interval": "Jak często odpytywany jest Flightradar24. Krótkie interwały zwiększają prawdopodobieństwo ograniczenia żądań.",
+          "min_altitude": "Samoloty poniżej tej wysokości są ignorowane. Podniesienie wartości zmniejsza liczbę żądań do Flightradar24.",
           "temperature_unit": "Jednostka dla czujników temperatury i punktu rosy.",
           "distance_unit": "Jednostka dla czujnika widzialności.",
           "speed_unit": "Jednostka dla czujnika prędkości wiatru."

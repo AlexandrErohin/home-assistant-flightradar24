@@ -8,6 +8,10 @@
           "latitude": "Leveysaste",
           "longitude": "Pituusaste",
           "scan_interval": "Päivitysväli sekunteina"
+        },
+        "data_description": {
+          "radius": "Seurattavan alueen säde metreissä, ei kilometreissä. Esimerkiksi anna 25000 25 km:n säteelle.",
+          "scan_interval": "Kuinka usein Flightradar24:ää kysytään. Lyhyet välit lisäävät todennäköisyyttä, että pyyntöjäsi rajoitetaan."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Lentoaseman tuulennopeuden yksikkö"
         },
         "data_description": {
+          "radius": "Seurattavan alueen säde metreissä, ei kilometreissä. Esimerkiksi anna 25000 25 km:n säteelle.",
+          "scan_interval": "Kuinka usein Flightradar24:ää kysytään. Lyhyet välit lisäävät todennäköisyyttä, että pyyntöjäsi rajoitetaan.",
+          "min_altitude": "Tämän korkeuden alapuolella olevat lentokoneet ohitetaan. Arvon nostaminen vähentää Flightradar24-pyyntöjen määrää.",
           "temperature_unit": "Yksikkö lämpötila- ja kastepisteantureille.",
           "distance_unit": "Yksikkö näkyvyysanturille.",
           "speed_unit": "Yksikkö tuulennopeusanturille."

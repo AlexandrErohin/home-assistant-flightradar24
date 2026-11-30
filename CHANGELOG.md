@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Config and options form help texts (`radius`, `scan_interval`, `min_altitude`) are translated in Turkish ([#369](https://github.com/AlexandrErohin/home-assistant-flightradar24/pull/369)) and in all other locales (they previously fell back to English)
+
 ## [2.7.0] - 2026-11-26
 
 ### Changed

@@ -8,6 +8,10 @@
           "latitude": "Zeměpisná šířka",
           "longitude": "Zeměpisná délka",
           "scan_interval": "Interval aktualizace v sekundách"
+        },
+        "data_description": {
+          "radius": "Poloměr sledované oblasti v metrech, nikoli v kilometrech. Například zadejte 25000 pro poloměr 25 km.",
+          "scan_interval": "Jak často se dotazuje Flightradar24. Krátké intervaly zvyšují pravděpodobnost omezení vašich požadavků."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Jednotka rychlosti větru letiště"
         },
         "data_description": {
+          "radius": "Poloměr sledované oblasti v metrech, nikoli v kilometrech. Například zadejte 25000 pro poloměr 25 km.",
+          "scan_interval": "Jak často se dotazuje Flightradar24. Krátké intervaly zvyšují pravděpodobnost omezení vašich požadavků.",
+          "min_altitude": "Letadla pod touto výškou jsou ignorována. Zvýšení hodnoty snižuje počet požadavků na Flightradar24.",
           "temperature_unit": "Jednotka pro senzory teploty a rosného bodu.",
           "distance_unit": "Jednotka pro senzor dohlednosti.",
           "speed_unit": "Jednotka pro senzor rychlosti větru."

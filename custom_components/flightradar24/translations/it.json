@@ -8,6 +8,10 @@
           "latitude": "Latitudine",
           "longitude": "Longitudine",
           "scan_interval": "Intervallo di aggiornamento in secondi"
+        },
+        "data_description": {
+          "radius": "Raggio dell’area monitorata in metri, non in chilometri. Ad esempio, inserisci 25000 per un raggio di 25 km.",
+          "scan_interval": "Quanto spesso viene interrogato Flightradar24. Intervalli brevi aumentano la probabilità che le richieste vengano limitate."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Unità di velocità del vento dell'aeroporto"
         },
         "data_description": {
+          "radius": "Raggio dell’area monitorata in metri, non in chilometri. Ad esempio, inserisci 25000 per un raggio di 25 km.",
+          "scan_interval": "Quanto spesso viene interrogato Flightradar24. Intervalli brevi aumentano la probabilità che le richieste vengano limitate.",
+          "min_altitude": "Gli aeromobili sotto questa altitudine vengono ignorati. Aumentarla riduce il numero di richieste a Flightradar24.",
           "temperature_unit": "Unità per i sensori di temperatura e punto di rugiada.",
           "distance_unit": "Unità per il sensore di visibilità.",
           "speed_unit": "Unità per il sensore di velocità del vento."

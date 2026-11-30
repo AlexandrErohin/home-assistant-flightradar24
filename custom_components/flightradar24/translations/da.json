@@ -8,6 +8,10 @@
           "latitude": "Breddegrad",
           "longitude": "Længdegrad",
           "scan_interval": "Opdateringsinterval i sekunder"
+        },
+        "data_description": {
+          "radius": "Radius for det overvågede område i meter, ikke kilometer. Indtast f.eks. 25000 for en radius på 25 km.",
+          "scan_interval": "Hvor ofte Flightradar24 forespørges. Korte intervaller øger sandsynligheden for, at dine anmodninger begrænses."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Lufthavnens vindhastighedsenhed"
         },
         "data_description": {
+          "radius": "Radius for det overvågede område i meter, ikke kilometer. Indtast f.eks. 25000 for en radius på 25 km.",
+          "scan_interval": "Hvor ofte Flightradar24 forespørges. Korte intervaller øger sandsynligheden for, at dine anmodninger begrænses.",
+          "min_altitude": "Fly under denne højde ignoreres. Hvis du hæver værdien, reduceres antallet af anmodninger til Flightradar24.",
           "temperature_unit": "Enhed for temperatur- og dugpunktsensorer.",
           "distance_unit": "Enhed for sigtbarhedssensoren.",
           "speed_unit": "Enhed for vindhastighedssensoren."

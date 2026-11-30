@@ -8,6 +8,10 @@
           "latitude": "Latitud",
           "longitude": "Longitud",
           "scan_interval": "Uppdateringsintervall i sekunder"
+        },
+        "data_description": {
+          "radius": "Radien för det övervakade området i meter, inte kilometer. Ange till exempel 25000 för en radie på 25 km.",
+          "scan_interval": "Hur ofta Flightradar24 frågas. Korta intervall ökar sannolikheten att dina förfrågningar begränsas."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Flygplatsens vindhastighetsenhet"
         },
         "data_description": {
+          "radius": "Radien för det övervakade området i meter, inte kilometer. Ange till exempel 25000 för en radie på 25 km.",
+          "scan_interval": "Hur ofta Flightradar24 frågas. Korta intervall ökar sannolikheten att dina förfrågningar begränsas.",
+          "min_altitude": "Flygplan under denna höjd ignoreras. Att höja värdet minskar antalet förfrågningar till Flightradar24.",
           "temperature_unit": "Enhet för temperatur- och daggpunktssensorer.",
           "distance_unit": "Enhet för siktsensorn.",
           "speed_unit": "Enhet för vindhastighetssensorn."

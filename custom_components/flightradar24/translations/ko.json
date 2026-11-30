@@ -8,6 +8,10 @@
           "latitude": "위도",
           "longitude": "경도",
           "scan_interval": "업데이트 간격(초)"
+        },
+        "data_description": {
+          "radius": "모니터링 영역의 반경은 킬로미터가 아닌 미터 단위입니다. 예를 들어 25 km 반경이면 25000을 입력하세요.",
+          "scan_interval": "Flightradar24를 조회하는 주기입니다. 간격이 짧을수록 요청이 제한될 가능성이 커집니다."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "공항 풍속 단위"
         },
         "data_description": {
+          "radius": "모니터링 영역의 반경은 킬로미터가 아닌 미터 단위입니다. 예를 들어 25 km 반경이면 25000을 입력하세요.",
+          "scan_interval": "Flightradar24를 조회하는 주기입니다. 간격이 짧을수록 요청이 제한될 가능성이 커집니다.",
+          "min_altitude": "이 고도보다 낮은 항공기는 무시됩니다. 값을 높이면 Flightradar24 요청 수가 줄어듭니다.",
           "temperature_unit": "온도 및 이슬점 센서에 사용할 단위입니다.",
           "distance_unit": "가시거리 센서에 사용할 단위입니다.",
           "speed_unit": "풍속 센서에 사용할 단위입니다."

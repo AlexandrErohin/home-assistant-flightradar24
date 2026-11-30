@@ -8,6 +8,10 @@
           "latitude": "Breedtegraad",
           "longitude": "Lengtegraad",
           "scan_interval": "Update interval in seconden"
+        },
+        "data_description": {
+          "radius": "Straal van het bewaakte gebied in meters, niet in kilometers. Voer bijvoorbeeld 25000 in voor een straal van 25 km.",
+          "scan_interval": "Hoe vaak Flightradar24 wordt bevraagd. Korte intervallen vergroten de kans dat je verzoeken worden beperkt."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Windsnelheidseenheid van de luchthaven"
         },
         "data_description": {
+          "radius": "Straal van het bewaakte gebied in meters, niet in kilometers. Voer bijvoorbeeld 25000 in voor een straal van 25 km.",
+          "scan_interval": "Hoe vaak Flightradar24 wordt bevraagd. Korte intervallen vergroten de kans dat je verzoeken worden beperkt.",
+          "min_altitude": "Vliegtuigen onder deze hoogte worden genegeerd. Verhogen vermindert het aantal verzoeken aan Flightradar24.",
           "temperature_unit": "Eenheid voor temperatuur- en dauwpuntsensoren.",
           "distance_unit": "Eenheid voor de zichtsensor.",
           "speed_unit": "Eenheid voor de windsnelheidssensor."

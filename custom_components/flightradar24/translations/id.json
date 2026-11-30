@@ -8,6 +8,10 @@
           "latitude": "Lintang",
           "longitude": "Bujur",
           "scan_interval": "Interval pembaruan dalam detik"
+        },
+        "data_description": {
+          "radius": "Radius area yang dipantau dalam meter, bukan kilometer. Misalnya, masukkan 25000 untuk radius 25 km.",
+          "scan_interval": "Seberapa sering Flightradar24 dipolling. Interval singkat meningkatkan kemungkinan permintaan Anda dibatasi."
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "Satuan kecepatan angin bandara"
         },
         "data_description": {
+          "radius": "Radius area yang dipantau dalam meter, bukan kilometer. Misalnya, masukkan 25000 untuk radius 25 km.",
+          "scan_interval": "Seberapa sering Flightradar24 dipolling. Interval singkat meningkatkan kemungkinan permintaan Anda dibatasi.",
+          "min_altitude": "Pesawat di bawah ketinggian ini diabaikan. Menaikkannya mengurangi jumlah permintaan ke Flightradar24.",
           "temperature_unit": "Satuan untuk sensor suhu dan titik embun.",
           "distance_unit": "Satuan untuk sensor jarak pandang.",
           "speed_unit": "Satuan untuk sensor kecepatan angin."

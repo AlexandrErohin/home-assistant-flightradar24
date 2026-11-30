@@ -8,6 +8,10 @@
           "latitude": "纬度",
           "longitude": "经度",
           "scan_interval": "更新间隔 (秒)"
+        },
+        "data_description": {
+          "radius": "监控区域的半径以米为单位，不是公里。例如，25 公里半径请输入 25000。",
+          "scan_interval": "查询 Flightradar24 的频率。间隔过短更容易导致请求被限流。"
         }
       }
     }
@@ -38,6 +42,9 @@
           "speed_unit": "机场风速单位"
         },
         "data_description": {
+          "radius": "监控区域的半径以米为单位，不是公里。例如，25 公里半径请输入 25000。",
+          "scan_interval": "查询 Flightradar24 的频率。间隔过短更容易导致请求被限流。",
+          "min_altitude": "低于此高度的飞机将被忽略。提高该值可减少对 Flightradar24 的请求次数。",
           "temperature_unit": "机场温度和露点传感器使用的单位。",
           "distance_unit": "机场能见度传感器使用的单位。",
           "speed_unit": "机场风速传感器使用的单位。"
