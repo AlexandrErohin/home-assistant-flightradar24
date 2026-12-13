@@ -1,0 +1,97 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "أدخل الموقع المراد تتبّعه.",
+        "data": {
+          "radius": "نصف القطر بالأمتار",
+          "latitude": "خط العرض",
+          "longitude": "خط الطول",
+          "scan_interval": "فترة التحديث بالثواني"
+        },
+        "data_description": {
+          "radius": "نصف قطر المنطقة المراقبة بالأمتار وليس بالكيلومترات. على سبيل المثال، أدخل 25000 لنصف قطر 25 كم.",
+          "scan_interval": "عدد مرات الاستعلام من Flightradar24. الفترات القصيرة تزيد احتمال تقييد طلباتك."
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "credentials_incomplete": "أدخل اسم المستخدم وكلمة المرور معًا، أو اترك الحقلين فارغين.",
+      "invalid_auth": "اسم المستخدم أو كلمة المرور في Flightradar24 غير صحيحة.",
+      "login_failed": "تعذّر تسجيل الدخول إلى Flightradar24. تحقّق من بيانات الدخول وحاول مرة أخرى."
+    },
+    "step": {
+      "init": {
+        "description": "عدّل إعدادات الموقع المراد تتبّعه.",
+        "data": {
+          "radius": "نصف القطر بالأمتار",
+          "latitude": "خط العرض",
+          "longitude": "خط الطول",
+          "scan_interval": "فترة التحديث بالثواني",
+          "min_altitude": "أدنى ارتفاع",
+          "max_altitude": "أقصى ارتفاع",
+          "enable_tracker": "تفعيل متتبّع الجهاز",
+          "auto_cleanup": "تفعيل الإزالة التلقائية للرحلات المتتبَّعة بعد هبوطها",
+          "tracker_name_style": "نمط تسمية المتتبّعات على الخريطة",
+          "temperature_unit": "وحدة حرارة المطار",
+          "distance_unit": "وحدة الرؤية / المسافة في المطار",
+          "speed_unit": "وحدة سرعة الرياح في المطار",
+          "username": "اسم المستخدم (اختياري)",
+          "password": "كلمة المرور (اختياري)"
+        },
+        "data_description": {
+          "radius": "نصف قطر المنطقة المراقبة بالأمتار وليس بالكيلومترات. على سبيل المثال، أدخل 25000 لنصف قطر 25 كم.",
+          "scan_interval": "عدد مرات الاستعلام من Flightradar24. الفترات القصيرة تزيد احتمال تقييد طلباتك.",
+          "min_altitude": "يتم تجاهل الطائرات التي تحلّق دون هذا الارتفاع. رفعه يقلّل عدد الطلبات المرسلة إلى Flightradar24.",
+          "temperature_unit": "الوحدة المستخدمة في مستشعرَي حرارة المطار ونقطة الندى.",
+          "distance_unit": "الوحدة المستخدمة في مستشعر الرؤية في المطار.",
+          "speed_unit": "الوحدة المستخدمة في مستشعر سرعة الرياح في المطار."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "in_area": { "name": "داخل المنطقة حاليًا" },
+      "entered": { "name": "دخلت المنطقة" },
+      "exited": { "name": "غادرت المنطقة" },
+      "additional_tracked": { "name": "التتبّع الإضافي" },
+      "airport_arrivals": { "name": "رحلات الوصول في المطار" },
+      "airport_departures": { "name": "رحلات المغادرة في المطار" },
+      "airport_arrivals_on_time": { "name": "رحلات الوصول في موعدها" },
+      "airport_arrivals_delayed": { "name": "رحلات الوصول المتأخرة" },
+      "airport_arrivals_delay_average": { "name": "متوسط تأخير الوصول" },
+      "airport_arrivals_delay_index": { "name": "مؤشر تأخير الوصول" },
+      "airport_arrivals_canceled": { "name": "رحلات الوصول الملغاة" },
+      "airport_departures_on_time": { "name": "رحلات المغادرة في موعدها" },
+      "airport_departures_delayed": { "name": "رحلات المغادرة المتأخرة" },
+      "airport_departures_delay_average": { "name": "متوسط تأخير المغادرة" },
+      "airport_departures_delay_index": { "name": "مؤشر تأخير المغادرة" },
+      "airport_departures_canceled": { "name": "رحلات المغادرة الملغاة" },
+      "airport_wind_direction": { "name": "اتجاه الرياح في المطار" },
+      "airport_wind_direction_text": { "name": "اتجاه الرياح في المطار (نص)" },
+      "airport_wind_speed": { "name": "سرعة الرياح في المطار" },
+      "airport_temperature": { "name": "حرارة المطار" },
+      "airport_humidity": { "name": "رطوبة المطار" },
+      "airport_pressure": { "name": "الضغط الجوي في المطار" },
+      "airport_dewpoint": { "name": "نقطة الندى في المطار" },
+      "airport_sky_condition": { "name": "حالة السماء في المطار" },
+      "airport_visibility": { "name": "مدى الرؤية في المطار" }
+    },
+    "button": {
+      "clear_tracked": { "name": "مسح المتتبَّعة" },
+      "tracked_clear": { "name": "مسح التتبّع الإضافي" }
+    },
+    "switch": {
+      "scanning": { "name": "جلب بيانات API" },
+      "most_tracked": { "name": "الأكثر تتبّعًا" }
+    },
+    "text": {
+      "add_track": { "name": "إضافة إلى التتبّع" },
+      "remove_track": { "name": "إزالة من التتبّع" },
+      "airport_track": { "name": "تتبّع مطار" }
+    }
+  }
+}
