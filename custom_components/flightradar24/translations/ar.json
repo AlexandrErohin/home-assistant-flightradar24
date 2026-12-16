@@ -139,6 +139,9 @@
       "scanning": {
         "name": "جلب بيانات API"
       },
+      "fetch_area": {
+        "name": "تتبّع المنطقة"
+      },
       "most_tracked": {
         "name": "الأكثر تتبّعًا"
       }

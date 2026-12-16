@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API data fetching"
       },
+      "fetch_area": {
+        "name": "Area tracking"
+      },
       "most_tracked": {
         "name": "Most tracked"
       }

@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API-tietojen nouto"
       },
+      "fetch_area": {
+        "name": "Alueen seuranta"
+      },
       "most_tracked": {
         "name": "Seuratuimmat"
       }

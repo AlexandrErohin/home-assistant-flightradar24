@@ -67,6 +67,8 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         self.airport = AirportProcessor(client)
         self.enable_tracker: bool = False
         self.scanning: bool = True
+        # Area feed is on until the Area tracking switch is restored or turned off (#376).
+        self.fetch_area: bool = True
         # Setup no longer fails on an unverified session (that would leave every
         # entity unavailable through HA's retry backoff). Instead, pretend the
         # feed has been empty for a full window so the very first empty cycle
@@ -176,8 +178,12 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         # Tracked flights first and on their own: a failing area feed used to
         # abort the cycle before the tracked flights were even requested, and
         # after a rate limit pause they now get the first request.
-        await self._run(self._update_tracked)
-        area_ok = await self._run(self._update_area)
+        tracked_ok = await self._run(self._update_tracked)
+        # Area is its own switch (#376). Skipping the bounds feed must not look
+        # like an empty session to the guard below.
+        area_ok = True
+        if self.fetch_area:
+            area_ok = await self._run(self._update_area)
 
         # First poll after setup: area + tracked only (most/airport were
         # prefetched). Later polls refresh most-tracked in-band; airport runs
@@ -185,7 +191,8 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         if not self._first_poll:
             await self._run(self._update_most_tracked)
         # The guard judges the area count, which is stale after a failed update.
-        if area_ok:
+        # With the area feed off, a failed tracked update is the same signal.
+        if (self.fetch_area and area_ok) or (not self.fetch_area and tracked_ok):
             await self._run(self._check_session)
 
         self._first_poll = False
@@ -334,17 +341,31 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
     async def _check_session(self) -> None:
         """Detect a session gone sticky-empty at runtime and replace it (#278).
 
-        Cheap by design: no extra requests at all while the area feed sees
-        traffic; once it has been empty for SESSION_GUARD_EMPTY_SECONDS, run
-        the canary at most once per SESSION_GUARD_CHECK_THROTTLE. Skip while
-        the feed endpoint is rate-limited so the canary cannot re-hammer it.
+        Cheap by design: no extra requests at all while the feed we are
+        actually polling sees traffic; once it has been empty for
+        SESSION_GUARD_EMPTY_SECONDS, run the canary at most once per
+        SESSION_GUARD_CHECK_THROTTLE. Skip while the feed endpoint is
+        rate-limited so the canary cannot re-hammer it.
+
+        With Area tracking off there is no bounds request. A tracked
+        registration feed stands in for it. No such request this cycle
+        (nothing tracked, or no registration yet) means there is nothing
+        to judge, so the canary stays idle.
         """
         if endpoint_in_cooldown('get_flights'):
             return
         now = monotonic()
-        if self.flight.raw_in_area_count > 0:
-            self._guard_last_seen = now
-            return
+        if self.fetch_area:
+            if self.flight.raw_in_area_count > 0:
+                self._guard_last_seen = now
+                return
+        else:
+            seen = self.flight.raw_tracked_feed_count
+            if seen is None:
+                return
+            if seen > 0:
+                self._guard_last_seen = now
+                return
         if (now - self._guard_last_seen < SESSION_GUARD_EMPTY_SECONDS
                 or now - self._guard_last_check < SESSION_GUARD_CHECK_THROTTLE):
             return

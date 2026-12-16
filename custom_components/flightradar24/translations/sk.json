@@ -139,6 +139,9 @@
       "scanning": {
         "name": "Získavanie údajov API"
       },
+      "fetch_area": {
+        "name": "Sledovanie oblasti"
+      },
       "most_tracked": {
         "name": "Najviac sledované"
       }

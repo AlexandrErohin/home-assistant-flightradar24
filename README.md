@@ -237,6 +237,7 @@ Switch Most tracked has attribute `flights` with list of [most tracked object](#
 | `Remove from track` | input field | Pass flight number or call sign or aircraft registration number to remove a flight from Additional tracked sensor |
 | `Airport track` | input field | Pass IATA or ICAO airport code to start receiving data in Airport sensors. To stop receiving airport data just pass an empty string |
 | `API data fetching` | switch      | you may disable FlightRadar API calls when not needed to prevent unnecessary API calls and save bandwidth and server load. |
+| `Area tracking` | switch      | When off, flights in the configured area are not polled. Additional tracked flights, the airport and Most tracked keep their own requests. Current in area, Entered area and Exited area stay at 0. |
 | `Clear Additional tracked` | button      | Clear all flights in Additional tracked sensor |
 
 ### <a id="device-tracker">Device Tracker</a>

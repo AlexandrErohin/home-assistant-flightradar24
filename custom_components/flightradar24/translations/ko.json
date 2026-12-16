@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API 데이터 가져오기"
       },
+      "fetch_area": {
+        "name": "구역 추적"
+      },
       "most_tracked": {
         "name": "가장 많이 추적됨"
       }

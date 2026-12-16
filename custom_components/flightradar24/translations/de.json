@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API-Datenabruf"
       },
+      "fetch_area": {
+        "name": "Bereichsüberwachung"
+      },
       "most_tracked": {
         "name": "Meistverfolgt"
       }

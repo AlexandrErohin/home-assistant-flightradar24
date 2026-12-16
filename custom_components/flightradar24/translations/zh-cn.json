@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API 数据获取"
       },
+      "fetch_area": {
+        "name": "区域追踪"
+      },
       "most_tracked": {
         "name": "被追踪最多"
       }

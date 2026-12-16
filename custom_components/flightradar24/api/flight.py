@@ -117,7 +117,8 @@ ARRIVAL_SOURCE_INFERRED = 'inferred'
 
 class FlightProcessor:
     __slots__ = ('_in_area', '_tracked', '_most_tracked', '_entered', '_exited', '_min_altitude', '_max_altitude',
-                 '_point', '_client', '_bounds', '_event_manager', '_auto_cleanup', '_raw_in_area_count')
+                 '_point', '_client', '_bounds', '_event_manager', '_auto_cleanup', '_raw_in_area_count',
+                 '_raw_tracked_feed_count')
 
     def __init__(
             self,
@@ -142,6 +143,8 @@ class FlightProcessor:
         self._entered: list[dict[str, Any]] = []
         self._exited: list[dict[str, Any]] = []
         self._raw_in_area_count: int = 0
+        # None: this cycle did not ask the live registration feed.
+        self._raw_tracked_feed_count: int | None = None
 
     @property
     def client(self) -> FlightRadarClient:
@@ -150,6 +153,10 @@ class FlightProcessor:
     @property
     def raw_in_area_count(self) -> int:
         return self._raw_in_area_count
+
+    @property
+    def raw_tracked_feed_count(self) -> int | None:
+        return self._raw_tracked_feed_count
 
     @property
     def bounds(self) -> str:
@@ -185,6 +192,17 @@ class FlightProcessor:
     @property
     def exited_list(self) -> list[dict[str, Any]]:
         return self._exited
+
+    def clear_area(self) -> None:
+        """Drop area lists without exit events.
+
+        ``_in_area is None`` is the first-run flag, so the next bounds fetch
+        does not emit ENTRY for every aircraft already overhead.
+        """
+        self._in_area = None
+        self._entered = []
+        self._exited = []
+        self._raw_in_area_count = 0
 
     def clear_live_data(self) -> None:
         self._in_area = {}
@@ -764,6 +782,7 @@ class FlightProcessor:
         self._tracked[found.get('id')] = found
 
     def update_flights_tracked(self) -> None:
+        self._raw_tracked_feed_count = None
         if not self._tracked:
             return
 
@@ -783,6 +802,7 @@ class FlightProcessor:
         # Firstly checking live flights
         if reg_to_keys:
             flights = self._client.get_flights(registration=','.join(reg_to_keys.keys()))
+            self._raw_tracked_feed_count = len(flights)
             for obj in flights:
                 if obj.id in self._tracked:
                     keys = [obj.id]

@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API veri alımı"
       },
+      "fetch_area": {
+        "name": "Bölge takibi"
+      },
       "most_tracked": {
         "name": "En çok izlenen"
       }

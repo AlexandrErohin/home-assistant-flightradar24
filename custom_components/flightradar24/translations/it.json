@@ -139,6 +139,9 @@
       "scanning": {
         "name": "Recupero dati API"
       },
+      "fetch_area": {
+        "name": "Monitoraggio area"
+      },
       "most_tracked": {
         "name": "I più seguiti"
       }

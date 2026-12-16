@@ -139,6 +139,9 @@
       "scanning": {
         "name": "Pengambilan data API"
       },
+      "fetch_area": {
+        "name": "Pelacakan area"
+      },
       "most_tracked": {
         "name": "Paling banyak dilacak"
       }

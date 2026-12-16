@@ -139,6 +139,9 @@
       "scanning": {
         "name": "Pobieranie danych API"
       },
+      "fetch_area": {
+        "name": "Śledzenie strefy"
+      },
       "most_tracked": {
         "name": "Najczęściej śledzone"
       }

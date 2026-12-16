@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API-datainnhenting"
       },
+      "fetch_area": {
+        "name": "Områdeovervåking"
+      },
       "most_tracked": {
         "name": "Mest sporet"
       }

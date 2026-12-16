@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file.
 
 - Arabic translation ([#379](https://github.com/AlexandrErohin/home-assistant-flightradar24/pull/379))
 - Map and Tracking cards follow the Home Assistant language via `config_panel` translations (all locales), with English fallback ([#377](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/377))
+- Switch **Area tracking** stops polling flights in the configured area. Additional tracked flights, airport data and Most tracked keep updating ([#376](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/376))
 
 ### Changed
 

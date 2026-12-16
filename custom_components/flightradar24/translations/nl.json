@@ -139,6 +139,9 @@
       "scanning": {
         "name": "API gegevens ophalen"
       },
+      "fetch_area": {
+        "name": "Gebied volgen"
+      },
       "most_tracked": {
         "name": "Meest gevolgde vluchten"
       }
