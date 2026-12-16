@@ -12,8 +12,15 @@ jobs:
           node-version: '22'
       - name: Check card syntax and navigation regressions
         run: |
-          node --check custom_components/flightradar24/frontend/flightradar24-card.js
-          node --check custom_components/flightradar24/frontend/flightradar24-tracking-card.js
+          # Cards are browser ES modules (top-level await); check via stdin + --input-type=module
+          for f in \
+            custom_components/flightradar24/frontend/flightradar24-i18n.js \
+            custom_components/flightradar24/frontend/flightradar24-card.js \
+            custom_components/flightradar24/frontend/flightradar24-tracking-card.js \
+            custom_components/flightradar24/frontend/flightradar24-most-tracked-card.js
+          do
+            node --input-type=module --check < "$f"
+          done
           node --test tests/test_card_navigation.cjs tests/test_tracking_card.cjs
   ci:
     runs-on: ubuntu-latest

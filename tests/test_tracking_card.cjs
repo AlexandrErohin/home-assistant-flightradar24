@@ -1,9 +1,8 @@
 // Dependency-free tracking card tests: node --test tests/test_tracking_card.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const path = require('node:path');
+const { runCardScript } = require('./card_vm.cjs');
 
 function loadCard() {
   const calls = [];
@@ -103,7 +102,11 @@ function loadCard() {
     ],
   ]);
   const context = vm.createContext({
-    HTMLElement: class {},
+    HTMLElement: class {
+      constructor() {
+        this.classList = classList();
+      }
+    },
     window: { L, customCards: [] },
     customElements: { define: (name, cls) => registry.set(name, cls) },
     ResizeObserver: class {
@@ -134,13 +137,7 @@ function loadCard() {
       head: { appendChild() {} },
     },
   });
-  vm.runInContext(
-    fs.readFileSync(
-      path.join(__dirname, '../custom_components/flightradar24/frontend/flightradar24-tracking-card.js'),
-      'utf8'
-    ),
-    context
-  );
+  runCardScript('flightradar24-tracking-card.js', context);
   const Card = registry.get('flightradar24-tracking-card');
   const card = new Card();
   card._config = {

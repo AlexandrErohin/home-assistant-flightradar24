@@ -1,9 +1,8 @@
 // Dependency-free card regression tests: node --test tests/test_card_navigation.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const path = require('node:path');
+const { runCardScript } = require('./card_vm.cjs');
 
 function fixture(interactive = false) {
   const calls = [];
@@ -73,7 +72,7 @@ function fixture(interactive = false) {
     },
     requestAnimationFrame: callback => callback(), console,
   });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../custom_components/flightradar24/frontend/flightradar24-card.js'), 'utf8'), context);
+  runCardScript('flightradar24-card.js', context);
   const card = new (registry.get('flightradar24-card'))();
   card._config = { entity: 'sensor.test', interactive_map: interactive, show_tracks: false };
   card.shadowRoot = { getElementById: id => elements.get(id), querySelector: () => ({ style: {} }) };
@@ -591,10 +590,26 @@ test('changing units patches existing flight list meta without recreating the ro
   card.setConfig({ entity: 'sensor.test' });
   const before = card._flightRowSnapshot(flight);
   const spans = [
-    { textContent: `Dist ${before.distance}` },
-    { textContent: `Closest ${before.closest}` },
-    { textContent: before.speed },
-    { textContent: before.altitude },
+    {
+      textContent: `Dist ${before.distance}`,
+      classList: { toggle() {} },
+      removeAttribute() {},
+    },
+    {
+      textContent: `Closest ${before.closest}`,
+      classList: { toggle() {} },
+      removeAttribute() {},
+    },
+    {
+      textContent: before.speed,
+      classList: { toggle() {} },
+      removeAttribute() {},
+    },
+    {
+      textContent: before.altitude,
+      classList: { toggle() {} },
+      removeAttribute() {},
+    },
   ];
   const meta = { children: spans, remove() {} };
   const row = {

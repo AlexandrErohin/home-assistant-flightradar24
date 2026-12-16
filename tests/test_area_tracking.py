@@ -1,5 +1,6 @@
 """Area tracking switch skips the bounds feed and keeps additional tracked (#376)."""
 
+from time import monotonic
 from unittest.mock import MagicMock, patch
 
 from FlightRadarAPI import Entity
@@ -7,8 +8,23 @@ import pytest
 
 from custom_components.flightradar24.api.event import EventManager
 from custom_components.flightradar24.api.flight import FlightProcessor
-from custom_components.flightradar24.const import EVENT_EXIT
+from custom_components.flightradar24.const import (
+    EVENT_EXIT,
+    SESSION_GUARD_CHECK_THROTTLE,
+    SESSION_GUARD_EMPTY_SECONDS,
+)
 from custom_components.flightradar24.coordinator import FlightRadar24Coordinator
+
+
+def _expire_session_guard(coordinator) -> None:
+    """Make the empty-feed and throttle windows look elapsed.
+
+    Absolute 0 fails on a fresh CI runner where monotonic() is still under
+    SESSION_GUARD_EMPTY_SECONDS since boot.
+    """
+    now = monotonic()
+    coordinator._guard_last_seen = now - SESSION_GUARD_EMPTY_SECONDS - 1
+    coordinator._guard_last_check = now - SESSION_GUARD_CHECK_THROTTLE - 1
 
 
 def make_processor() -> FlightProcessor:
@@ -103,8 +119,7 @@ async def test_area_off_skips_bounds_fetch_and_keeps_tracked(coordinator):
 async def test_area_off_without_a_tracked_feed_does_not_canary(coordinator):
     coordinator.fetch_area = False
     coordinator.flight._raw_tracked_feed_count = None
-    coordinator._guard_last_seen = 0
-    coordinator._guard_last_check = 0
+    _expire_session_guard(coordinator)
     with patch(
         'custom_components.flightradar24.coordinator.is_session_healthy',
         return_value=False,
@@ -117,8 +132,7 @@ async def test_area_off_without_a_tracked_feed_does_not_canary(coordinator):
 async def test_area_off_empty_tracked_feed_still_canaries(coordinator):
     coordinator.fetch_area = False
     coordinator.flight._raw_tracked_feed_count = 0
-    coordinator._guard_last_seen = 0
-    coordinator._guard_last_check = 0
+    _expire_session_guard(coordinator)
     with patch(
         'custom_components.flightradar24.coordinator.is_session_healthy',
         return_value=True,
