@@ -394,6 +394,8 @@ class Flightradar24TrackingCard extends HTMLElement {
   }
 
   _applyMapThemeChrome() {
+    // List badges follow HA darkMode, not map theme_mode (#375).
+    this.classList.toggle("dark", Boolean(this._hass?.themes?.darkMode));
     const mapEl = this.shadowRoot?.getElementById("map");
     if (mapEl?.classList) {
       mapEl.classList.toggle("map-dark", this._isDarkTheme());
@@ -2030,6 +2032,15 @@ class Flightradar24TrackingCard extends HTMLElement {
       .status-aircraft {
         color: #37474f;
         background: color-mix(in srgb, #90a4ae 28%, transparent);
+      }
+      :host(.dark) .status-live {
+        color: #b9f6ca;
+      }
+      :host(.dark) .status-scheduled {
+        color: #ffe082;
+      }
+      :host(.dark) .status-aircraft {
+        color: #eceff1;
       }
       .flight-route,
       .flight-progress,

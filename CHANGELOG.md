@@ -16,6 +16,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - English altitude labels now say feet; leftover English `for` in Spanish/French/Swedish, typos in Swedish/Danish temperature units and Dutch altitude/interval labels; unused `clear_tracked` translation key removed from all locales
+- Tracking card Live / Scheduled / Aircraft status badges stay legible in Home Assistant dark mode ([#375](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/375))
 
 ## [2.8.0] - 2026-12-02
 
