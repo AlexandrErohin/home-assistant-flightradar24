@@ -56,6 +56,7 @@ It allows you:
     </td>
     <td width="50%" valign="top">
       <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-flightradar24/master/docs/media/tracking_card.jpg" alt="Flightradar24 tracking card" width="100%">
+      <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-flightradar24/master/docs/media/most_tracked.jpg" alt="Flightradar24 most tracked card" width="100%">
     </td>
   </tr>
   <tr>
