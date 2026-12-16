@@ -1,6 +1,6 @@
 # Flightradar24 integration for Home Assistant
 [![version](https://img.shields.io/github/manifest-json/v/AlexandrErohin/home-assistant-flightradar24?filename=custom_components%2Fflightradar24%2Fmanifest.json&color=slateblue)](https://github.com/AlexandrErohin/home-assistant-flightradar24/releases/latest)
-[![HACS](https://img.shields.io/badge/HACS-Default-orange.svg?logo=HomeAssistantCommunityStore&logoColor=white)](https://github.com/hacs/integration)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Default-orange.svg?logo=HomeAssistantCommunityStore&logoColor=white)](https://www.home-assistant.io/integrations/marketplace/)
 [![Community Forum](https://img.shields.io/static/v1.svg?label=Community&message=Forum&color=41bdf5&logo=HomeAssistant&logoColor=white)](https://community.home-assistant.io/t/custom-component-flightradar24)
 ![Stars](https://img.shields.io/github/stars/AlexandrErohin/home-assistant-flightradar24?style=social)
 ![Downloads](https://img.shields.io/github/downloads/AlexandrErohin/home-assistant-flightradar24/total)
@@ -79,21 +79,19 @@ It allows you:
 
 # 🚀 Installation
 
-## HACS (Recommended)
+## Marketplace (recommended)
 
-1. Install [HACS](https://hacs.xyz/)
-2. Open **HACS**
-3. Search for `Flightradar24`
-4. Click **Download**
-5. Restart Home Assistant
+Starting with Home Assistant 2026.11, the Home Assistant Community Store (HACS) is built into Home Assistant as the [Marketplace](https://www.home-assistant.io/integrations/marketplace/). Nothing needs to be downloaded or installed first. On earlier Home Assistant versions, the same store is still provided by [HACS](https://hacs.xyz/), which must be installed first, or the integration can be installed [manually](#manual-installation).
 
-### One-click install
+Installing via the Marketplace (or HACS) is recommended because it tracks new releases and shows them in the Home Assistant Updates dashboard.
 
-<div align="left">
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=AlexandrErohin&repository=home-assistant-flightradar24&category=integration" target="_blank"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Marketplace." /></a>
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=AlexandrErohin&repository=home-assistant-flightradar24&category=integration" target="_blank"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Home Assistant Community Store." /></a>
+Or install from the UI:
 
-</div>
+1. Go to <b>Settings</b> → <b>Marketplace</b> (on Home Assistant 2026.10 or older: open <b>HACS</b>).
+2. Search for `Flightradar24` and open it.
+3. Click <b>Install</b> (or <b>Download</b> in HACS), then restart Home Assistant if prompted.
 
 ---
 
