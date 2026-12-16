@@ -30,9 +30,9 @@
           "latitude": "Latitude",
           "longitude": "Longitude",
           "scan_interval": "Update interval in seconds",
-          "min_altitude": "Minimum altitude",
-          "max_altitude": "Maximum altitude",
-          "enable_tracker": "Enable device tracker",
+          "min_altitude": "Minimum altitude in feet",
+          "max_altitude": "Maximum altitude in feet",
+          "enable_tracker": "Enable device tracker for additional tracked flights",
           "auto_cleanup": "Enable auto-cleanup of landed tracked flights",
           "tracker_name_style": "Map Tracker Naming Style",
           "temperature_unit": "Airport temperature unit",
@@ -57,7 +57,7 @@
       "in_area": { "name": "Current in area" },
       "entered": { "name": "Entered area" },
       "exited": { "name": "Exited area" },
-      "additional_tracked": { "name": "Additional tracked" },
+      "additional_tracked": { "name": "Additional tracked flights" },
       "airport_arrivals": { "name": "Airport arrivals" },
       "airport_departures": { "name": "Airport departures" },
       "airport_arrivals_on_time": { "name": "Airport arrivals on time" },
@@ -81,8 +81,7 @@
       "airport_visibility": { "name": "Airport visibility" }
     },
     "button": {
-      "clear_tracked": { "name": "Clear tracked" },
-      "tracked_clear": { "name": "Clear Additional tracked" }
+      "tracked_clear": { "name": "Clear Additional tracked flights" }
     },
     "switch": {
       "scanning": { "name": "API data fetching" },

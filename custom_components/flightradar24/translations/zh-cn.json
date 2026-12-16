@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "清除追踪列表"
-      },
       "tracked_clear": {
         "name": "清除额外追踪"
       }

@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Vymazať zoznam sledovania"
-      },
       "tracked_clear": {
         "name": "Vymazať ďalšie sledované"
       }

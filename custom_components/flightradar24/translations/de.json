@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Verfolgungsliste löschen"
-      },
       "tracked_clear": {
         "name": "Zusätzlich verfolgte löschen"
       }

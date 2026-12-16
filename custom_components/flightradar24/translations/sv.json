@@ -32,12 +32,12 @@
           "scan_interval": "Uppdateringsintervall i sekunder",
           "min_altitude": "Minsta höjd i fot",
           "max_altitude": "Högsta höjd i fot",
-          "enable_tracker": "Aktivera device_tracker for extra flygspårning",
+          "enable_tracker": "Aktivera device_tracker för extra flygspårning",
           "auto_cleanup": "Aktivera automatisk rensning av spårade landade flygningar",
           "tracker_name_style": "Namngivningsstil för kartspårare",
           "username": "Användarnamn (Valfritt)",
           "password": "Lösenord (Valfritt)",
-          "temperature_unit": "Flygplatsens temperatuenhet",
+          "temperature_unit": "Flygplatsens temperaturenhet",
           "distance_unit": "Flygplatsens sikt-/avståndsenhet",
           "speed_unit": "Flygplatsens vindhastighetsenhet"
         },
@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Rensa spårningslista"
-      },
       "tracked_clear": {
         "name": "Rensa extra spårade"
       }

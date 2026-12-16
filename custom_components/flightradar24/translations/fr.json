@@ -32,7 +32,7 @@
           "scan_interval": "Intervalle de mise à jour en secondes",
           "min_altitude": "Altitude minimale en pieds",
           "max_altitude": "Altitude maximale en pieds",
-          "enable_tracker": "Activer le device_tracker for les vols supplémentaires",
+          "enable_tracker": "Activer le device_tracker pour les vols supplémentaires",
           "auto_cleanup": "Activer le nettoyage automatique des vols suivis ayant atterri",
           "tracker_name_style": "Style de nommage du traceur de carte",
           "username": "Nom d'utilisateur (Facultatif)",
@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Effacer la liste de suivi"
-      },
       "tracked_clear": {
         "name": "Effacer les suivis supplémentaires"
       }

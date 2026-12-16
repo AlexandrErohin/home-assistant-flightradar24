@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Cancella lista monitoraggio"
-      },
       "tracked_clear": {
         "name": "Cancella seguiti extra"
       }

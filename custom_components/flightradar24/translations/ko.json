@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "추적 목록 지우기"
-      },
       "tracked_clear": {
         "name": "추가 추적 목록 지우기"
       }

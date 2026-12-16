@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "İzleme listesini temizle"
-      },
       "tracked_clear": {
         "name": "Ek izlenenleri temizle"
       }

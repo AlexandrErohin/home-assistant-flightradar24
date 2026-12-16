@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Tyhjennä seurantaluettelo"
-      },
       "tracked_clear": {
         "name": "Tyhjennä lisäseuranta"
       }

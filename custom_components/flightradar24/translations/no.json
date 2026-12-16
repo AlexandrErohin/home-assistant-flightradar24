@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Tøm sporingsliste"
-      },
       "tracked_clear": {
         "name": "Tøm ekstra sporing"
       }

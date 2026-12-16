@@ -37,7 +37,7 @@
           "tracker_name_style": "Navngivningsstil for kortsporer",
           "username": "Brugernavn (Valgfrit)",
           "password": "Adgangskode (Valgfrit)",
-          "temperature_unit": "Lufthavnens temperatuenhed",
+          "temperature_unit": "Lufthavnens temperaturenhed",
           "distance_unit": "Lufthavnens sigtbarheds-/afstandsenhed",
           "speed_unit": "Lufthavnens vindhastighedsenhed"
         },
@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Ryd sporingsliste"
-      },
       "tracked_clear": {
         "name": "Ryd yderligere sporede"
       }

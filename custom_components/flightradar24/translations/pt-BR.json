@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Limpar lista de rastreamento"
-      },
       "tracked_clear": {
         "name": "Limpar rastreamento adicional"
       }

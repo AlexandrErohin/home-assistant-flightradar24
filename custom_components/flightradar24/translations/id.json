@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Hapus daftar pelacakan"
-      },
       "tracked_clear": {
         "name": "Hapus pelacakan tambahan"
       }

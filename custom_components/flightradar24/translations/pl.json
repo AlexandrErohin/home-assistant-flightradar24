@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Wyczyść listę śledzenia"
-      },
       "tracked_clear": {
         "name": "Wyczyść dodatkowo śledzone"
       }

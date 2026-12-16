@@ -32,7 +32,7 @@
           "scan_interval": "Intervalo de actualización en segundos",
           "min_altitude": "Altitud mínima en pies",
           "max_altitude": "Altitud máxima en pies",
-          "enable_tracker": "Habilitar device_tracker for vuelos adicionales",
+          "enable_tracker": "Habilitar device_tracker para vuelos adicionales",
           "auto_cleanup": "Habilitar la limpieza automática de vuelos rastreados aterrizados",
           "tracker_name_style": "Estilo de nomenclatura del rastreador de mapas",
           "username": "Nombre de usuario (Opcional)",
@@ -131,9 +131,6 @@
       }
     },
     "button": {
-      "clear_tracked": {
-        "name": "Borrar lista de rastreo"
-      },
       "tracked_clear": {
         "name": "Borrar rastreados adicionales"
       }
