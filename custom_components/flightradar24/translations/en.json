@@ -54,43 +54,183 @@
   },
   "entity": {
     "sensor": {
-      "in_area": { "name": "Current in area" },
-      "entered": { "name": "Entered area" },
-      "exited": { "name": "Exited area" },
-      "additional_tracked": { "name": "Additional tracked flights" },
-      "airport_arrivals": { "name": "Airport arrivals" },
-      "airport_departures": { "name": "Airport departures" },
-      "airport_arrivals_on_time": { "name": "Airport arrivals on time" },
-      "airport_arrivals_delayed": { "name": "Airport arrivals delayed" },
-      "airport_arrivals_delay_average": { "name": "Arrivals delay average" },
-      "airport_arrivals_delay_index": { "name": "Arrivals delay index" },
-      "airport_arrivals_canceled": { "name": "Arrivals canceled" },
-      "airport_departures_on_time": { "name": "Departures on time" },
-      "airport_departures_delayed": { "name": "Departures delayed" },
-      "airport_departures_delay_average": { "name": "Departures delay average" },
-      "airport_departures_delay_index": { "name": "Departures delay index" },
-      "airport_departures_canceled": { "name": "Departures canceled" },
-      "airport_wind_direction": { "name": "Airport wind direction" },
-      "airport_wind_direction_text": { "name": "Airport wind direction text" },
-      "airport_wind_speed": { "name": "Airport wind speed" },
-      "airport_temperature": { "name": "Airport temperature" },
-      "airport_humidity": { "name": "Airport humidity" },
-      "airport_pressure": { "name": "Airport pressure" },
-      "airport_dewpoint": { "name": "Airport dewpoint" },
-      "airport_sky_condition": { "name": "Airport sky condition" },
-      "airport_visibility": { "name": "Airport visibility" }
+      "in_area": {
+        "name": "Current in area"
+      },
+      "entered": {
+        "name": "Entered area"
+      },
+      "exited": {
+        "name": "Exited area"
+      },
+      "additional_tracked": {
+        "name": "Additional tracked flights"
+      },
+      "airport_arrivals": {
+        "name": "Airport arrivals"
+      },
+      "airport_departures": {
+        "name": "Airport departures"
+      },
+      "airport_arrivals_on_time": {
+        "name": "Airport arrivals on time"
+      },
+      "airport_arrivals_delayed": {
+        "name": "Airport arrivals delayed"
+      },
+      "airport_arrivals_delay_average": {
+        "name": "Arrivals delay average"
+      },
+      "airport_arrivals_delay_index": {
+        "name": "Arrivals delay index"
+      },
+      "airport_arrivals_canceled": {
+        "name": "Arrivals canceled"
+      },
+      "airport_departures_on_time": {
+        "name": "Departures on time"
+      },
+      "airport_departures_delayed": {
+        "name": "Departures delayed"
+      },
+      "airport_departures_delay_average": {
+        "name": "Departures delay average"
+      },
+      "airport_departures_delay_index": {
+        "name": "Departures delay index"
+      },
+      "airport_departures_canceled": {
+        "name": "Departures canceled"
+      },
+      "airport_wind_direction": {
+        "name": "Airport wind direction"
+      },
+      "airport_wind_direction_text": {
+        "name": "Airport wind direction text"
+      },
+      "airport_wind_speed": {
+        "name": "Airport wind speed"
+      },
+      "airport_temperature": {
+        "name": "Airport temperature"
+      },
+      "airport_humidity": {
+        "name": "Airport humidity"
+      },
+      "airport_pressure": {
+        "name": "Airport pressure"
+      },
+      "airport_dewpoint": {
+        "name": "Airport dewpoint"
+      },
+      "airport_sky_condition": {
+        "name": "Airport sky condition"
+      },
+      "airport_visibility": {
+        "name": "Airport visibility"
+      }
     },
     "button": {
-      "tracked_clear": { "name": "Clear Additional tracked flights" }
+      "tracked_clear": {
+        "name": "Clear Additional tracked flights"
+      }
     },
     "switch": {
-      "scanning": { "name": "API data fetching" },
-      "most_tracked": { "name": "Most tracked" }
+      "scanning": {
+        "name": "API data fetching"
+      },
+      "most_tracked": {
+        "name": "Most tracked"
+      }
     },
     "text": {
-      "add_track": { "name": "Add to track" },
-      "remove_track": { "name": "Remove from track" },
-      "airport_track": { "name": "Airport track" }
+      "add_track": {
+        "name": "Add to track"
+      },
+      "remove_track": {
+        "name": "Remove from track"
+      },
+      "airport_track": {
+        "name": "Airport track"
+      }
+    }
+  },
+  "config_panel": {
+    "card": {
+      "please_define_entity": "Please define an entity",
+      "entity_not_found": "Entity not found: {entity}",
+      "map_failed": "Map failed to load: {error}",
+      "no_bounds": "No valid bounds attribute on this entity yet.",
+      "no_flights": "No flights in area",
+      "no_tracked": "No tracked flights",
+      "open_fr24": "Open on Flightradar24",
+      "close_details": "Close details",
+      "reset_view": "Reset view",
+      "live": "Live",
+      "scheduled": "Scheduled",
+      "aircraft": "Aircraft",
+      "arrived": "Arrived",
+      "progress_arriving": "{dist}, Arriving",
+      "progress_ago": "{dist}, {clock} ago",
+      "progress_in": "{dist}, in {clock}",
+      "progress_arrived": "{dist}, Arrived",
+      "meta_dist": "Dist {distance}",
+      "meta_closest": "Closest {distance}",
+      "meta_min": "Min {distance}",
+      "count_in_area": "{count} in area",
+      "count_tracked": "{count} tracked",
+      "count_live": "{count} live",
+      "count_scheduled": "{count} scheduled",
+      "map_style_osm": "OpenStreetMap",
+      "map_style_satellite": "Satellite (Esri)",
+      "map_style_topo": "Topographic",
+      "theme_auto": "Auto (follow Home Assistant)",
+      "theme_light": "Light",
+      "theme_dark": "Dark",
+      "detail_full": "Full (cities + aircraft)",
+      "detail_compact": "Compact (IATA + registration)",
+      "zoom_follow": "Follow aircraft (fixed zoom)",
+      "zoom_fit_route": "Fit origin and destination",
+      "altitude_units": "Altitude units",
+      "distance_units": "Distance units",
+      "speed_units": "Speed units",
+      "unit_both_alt": "Meters and feet",
+      "unit_m": "Meters",
+      "unit_ft": "Feet",
+      "unit_km": "Kilometers",
+      "unit_mi": "Miles",
+      "unit_nmi": "Nautical miles",
+      "unit_both_speed": "km/h and knots",
+      "unit_kmh": "km/h",
+      "unit_mph": "mph",
+      "unit_kts": "Knots",
+      "editor_entity": "Entity",
+      "editor_sensor": "Sensor",
+      "editor_tracked_sensor": "Additional tracked sensor",
+      "editor_title": "Title (optional)",
+      "editor_show_header": "Show header",
+      "editor_show_flights": "Show flights list",
+      "editor_scroll_flights": "Scroll flights list",
+      "editor_show_map": "Show map",
+      "editor_show_tracks": "Show flight tracks",
+      "editor_show_route": "Show flight route (airports + track)",
+      "editor_show_area": "Show monitored area outline",
+      "editor_show_area_center": "Show area centre marker",
+      "editor_interactive_map": "Enable map dragging and pinch zoom",
+      "editor_clear_selection": "Clear selection when details close",
+      "editor_map_style": "Map style",
+      "editor_map_theme": "Map theme",
+      "editor_list_detail": "List detail",
+      "editor_zoom_mode": "Zoom mode",
+      "editor_zoom": "Zoom (optional, 1-19)",
+      "editor_zoom_required": "Zoom (1-19)",
+      "editor_zoom_fallback": "Zoom (1-19) - fallback when airports are unknown",
+      "editor_zoom_auto": "Auto",
+      "editor_icon_size": "Aircraft icon size (optional, 12-64 px)",
+      "picker_name": "Flightradar24 Card",
+      "picker_name_tracking": "Flightradar24 Tracking Card",
+      "picker_description": "Map of the monitored area with aircraft markers, optional flight tracks, and an optional area centre marker",
+      "picker_description_tracking": "Follow additional tracked flights: map centres on a live aircraft with optional airport+track route and a live/scheduled list"
     }
   }
 }

@@ -7,8 +7,13 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Arabic translation ([#379](https://github.com/AlexandrErohin/home-assistant-flightradar24/pull/379))
+- Map and Tracking cards follow the Home Assistant language via `config_panel` translations (all locales), with English fallback ([#377](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/377))
 
-# Fixed
+### Changed
+
+- Card distance progress numbers use the profile number format instead of always `en-US`
+
+### Fixed
 
 - English altitude labels now say feet; leftover English `for` in Spanish/French/Swedish, typos in Swedish/Danish temperature units and Dutch altitude/interval labels; unused `clear_tracked` translation key removed from all locales
 

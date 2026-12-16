@@ -3,27 +3,37 @@
  * Map viewport from sensor `bounds`, with aircraft markers from
  * the `flights` attribute (latitude / longitude).
  */
+const __fr24I18n = await import(
+  `./flightradar24-i18n.js${new URL(import.meta.url).search}`
+);
+const {
+  t,
+  ensureCardTranslations,
+  formatLocaleNumber,
+  localizeCustomCard,
+} = __fr24I18n;
+
 const LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
 const LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
 
 /** Basemap presets — all free, no API key required. */
 const MAP_STYLES = {
   osm: {
-    label: "OpenStreetMap",
+    labelKey: "map_style_osm",
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
   },
   satellite: {
-    label: "Satellite (Esri)",
+    labelKey: "map_style_satellite",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution:
       "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
     maxZoom: 19,
   },
   topo: {
-    label: "Topographic",
+    labelKey: "map_style_topo",
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     attribution:
       'Map data: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: © <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
@@ -34,37 +44,39 @@ const MAP_STYLES = {
 const DEFAULT_MAP_STYLE = "osm";
 
 /** Follow HA theme (auto), or force light/dark basemap treatment. */
-const THEME_MODES = {
-  auto: "Auto (follow Home Assistant)",
-  light: "Light",
-  dark: "Dark",
+const THEME_MODE_KEYS = {
+  auto: "theme_auto",
+  light: "theme_light",
+  dark: "theme_dark",
 };
+const THEME_MODES = THEME_MODE_KEYS;
 const DEFAULT_THEME_MODE = "auto";
 /** Raster styles that look wrong on dark dashboards; satellite is left as-is. */
 const DARK_FILTER_STYLES = new Set(["osm", "topo"]);
 
 /** full = city names; compact = IATA codes (less wrapping on narrow dashboards). */
-const DETAIL_LEVELS = {
-  full: "Full (cities + aircraft)",
-  compact: "Compact (IATA + registration)",
+const DETAIL_LEVEL_KEYS = {
+  full: "detail_full",
+  compact: "detail_compact",
 };
+const DETAIL_LEVELS = DETAIL_LEVEL_KEYS;
 const DEFAULT_DETAIL_LEVEL = "full";
 
 const DISPLAY_UNITS = {
   altitude_unit: {
-    label: "Altitude units",
+    labelKey: "altitude_units",
     default: "both",
-    options: { both: "Meters and feet", m: "Meters", ft: "Feet" },
+    options: { both: "unit_both_alt", m: "unit_m", ft: "unit_ft" },
   },
   distance_unit: {
-    label: "Distance units",
+    labelKey: "distance_units",
     default: "m",
-    options: { m: "Meters", km: "Kilometers", mi: "Miles", nmi: "Nautical miles" },
+    options: { m: "unit_m", km: "unit_km", mi: "unit_mi", nmi: "unit_nmi" },
   },
   speed_unit: {
-    label: "Speed units",
+    labelKey: "speed_units",
     default: "both",
-    options: { both: "km/h and knots", "km/h": "km/h", mph: "mph", kts: "Knots" },
+    options: { both: "unit_both_speed", "km/h": "unit_kmh", mph: "unit_mph", kts: "unit_kts" },
   },
 };
 const DEFAULT_DISPLAY_UNITS = Object.fromEntries(
@@ -225,7 +237,7 @@ class Flightradar24Card extends HTMLElement {
 
   setConfig(config) {
     if (!config || !config.entity) {
-      throw new Error("Please define an entity");
+      throw new Error(t(this._hass, "please_define_entity"));
     }
     const prev = this._config;
     const next = {
@@ -324,7 +336,16 @@ class Flightradar24Card extends HTMLElement {
   }
 
   set hass(hass) {
+    const language = hass?.locale?.language || hass?.language;
+    const languageChanged =
+      language && language !== (this._hass?.locale?.language || this._hass?.language);
     this._hass = hass;
+    localizeCustomCard(
+      "flightradar24-card",
+      "picker_name",
+      "picker_description",
+      hass
+    );
     const darkTiles = this._wantsDarkTiles();
     if (this._map && this._lastDarkTiles !== darkTiles) {
       this._syncTileLayer();
@@ -333,6 +354,17 @@ class Flightradar24Card extends HTMLElement {
       this._applyMapThemeChrome();
     }
     this._update();
+    ensureCardTranslations(hass).then((loaded) => {
+      if (loaded || languageChanged) {
+        localizeCustomCard(
+          "flightradar24-card",
+          "picker_name",
+          "picker_description",
+          this._hass
+        );
+        this._update();
+      }
+    });
   }
 
   _isDarkTheme() {
@@ -727,7 +759,7 @@ class Flightradar24Card extends HTMLElement {
       return null;
     }
     // Approximate great-circle estimate — mark with ~ like FR24.
-    return `~${Math.round(kilometers).toLocaleString("en-US")} km`;
+    return `~${formatLocaleNumber(this._hass, kilometers)} km`;
   }
 
   _haversineKm(lat1, lon1, lat2, lon2) {
@@ -825,7 +857,9 @@ class Flightradar24Card extends HTMLElement {
       const dist = this._formatDistanceKm(flown);
       if (departed && departure != null && now >= departure) {
         const ago = this._formatDurationClock(now - departure);
-        leftLabel = ago ? `${dist}, ${ago} ago` : dist;
+        leftLabel = ago
+          ? t(this._hass, "progress_ago", { dist, clock: ago })
+          : dist;
       } else {
         leftLabel = dist;
       }
@@ -834,7 +868,11 @@ class Flightradar24Card extends HTMLElement {
     let rightLabel = "";
     if (arrived) {
       rightLabel =
-        remainKm != null ? `${this._formatDistanceKm(0)}, Arrived` : "Arrived";
+        remainKm != null
+          ? t(this._hass, "progress_arrived", {
+              dist: this._formatDistanceKm(0),
+            })
+          : t(this._hass, "arrived");
     } else if (remainKm != null) {
       const dist = this._formatDistanceKm(remain);
       let until = null;
@@ -843,11 +881,13 @@ class Flightradar24Card extends HTMLElement {
       } else if (arrival != null && arrival > now) {
         until = arrival - now;
       } else if (arrival != null && arrival <= now) {
-        rightLabel = `${dist}, Arriving`;
+        rightLabel = t(this._hass, "progress_arriving", { dist });
       }
       if (until != null) {
         const clock = this._formatDurationClock(until);
-        rightLabel = clock ? `${dist}, in ${clock}` : dist;
+        rightLabel = clock
+          ? t(this._hass, "progress_in", { dist, clock })
+          : dist;
       } else if (!rightLabel) {
         rightLabel = dist;
       }
@@ -911,8 +951,8 @@ class Flightradar24Card extends HTMLElement {
     }
     return (
       `<a class="popup-fr24-link" href="${this._escape(url)}" target="_blank" ` +
-      `rel="noopener noreferrer" title="Open on Flightradar24" ` +
-      `onclick="event.stopPropagation();" aria-label="Open on Flightradar24">↗</a>`
+      `rel="noopener noreferrer" title="${this._escape(t(this._hass, "open_fr24"))}" ` +
+      `onclick="event.stopPropagation();" aria-label="${this._escape(t(this._hass, "open_fr24"))}">↗</a>`
     );
   }
 
@@ -1003,7 +1043,7 @@ class Flightradar24Card extends HTMLElement {
         link.className = "flight-link";
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.title = "Open on Flightradar24";
+        link.title = t(this._hass, "open_fr24");
         link.addEventListener("click", (event) => event.stopPropagation());
         const icon = mainEl.querySelector("ha-icon");
         if (icon && icon.nextSibling) {
@@ -1154,8 +1194,12 @@ class Flightradar24Card extends HTMLElement {
 
   _setMeta(row, snap) {
     const stats = [
-      snap.distance != null ? `Dist ${snap.distance}` : "",
-      snap.closest != null ? `Closest ${snap.closest}` : "",
+      snap.distance != null
+        ? t(this._hass, "meta_dist", { distance: snap.distance })
+        : "",
+      snap.closest != null
+        ? t(this._hass, "meta_closest", { distance: snap.closest })
+        : "",
       snap.speed || "",
       snap.altitude || "",
     ].filter(Boolean);
@@ -1410,7 +1454,7 @@ class Flightradar24Card extends HTMLElement {
         flightsEl.replaceChildren();
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "No flights in area";
+        empty.textContent = t(this._hass, "no_flights");
         flightsEl.appendChild(empty);
       }
       return;
@@ -1870,18 +1914,22 @@ class Flightradar24Card extends HTMLElement {
         <div class="map-wrap">
           <div id="map"></div>
           <div class="map-actions" id="map-actions" hidden>
-            <button id="close-details" type="button" hidden>Close details</button>
-            <button id="reset-view" type="button">Reset view</button>
+            <button id="close-details" type="button" hidden></button>
+            <button id="reset-view" type="button"></button>
           </div>
         </div>
         <div class="warning" id="warning" style="display:none;"></div>
         <div class="flights" id="flights"></div>
       </ha-card>
     `;
-    this.shadowRoot.getElementById("close-details").addEventListener("click", () => {
+    const closeDetails = this.shadowRoot.getElementById("close-details");
+    const resetView = this.shadowRoot.getElementById("reset-view");
+    closeDetails.textContent = t(this._hass, "close_details");
+    resetView.textContent = t(this._hass, "reset_view");
+    closeDetails.addEventListener("click", () => {
       this._map?.closePopup();
     });
-    this.shadowRoot.getElementById("reset-view").addEventListener("click", () => {
+    resetView.addEventListener("click", () => {
       this._resetMapView();
     });
     this._syncMapControls();
@@ -2234,8 +2282,12 @@ class Flightradar24Card extends HTMLElement {
       speed ? this._escape(speed) : "",
     ].filter(Boolean);
     const distanceStats = [
-      distance ? `Dist ${this._escape(distance)}` : "",
-      closest ? `Min ${this._escape(closest)}` : "",
+      distance
+        ? this._escape(t(this._hass, "meta_dist", { distance }))
+        : "",
+      closest
+        ? this._escape(t(this._hass, "meta_min", { distance: closest }))
+        : "",
     ].filter(Boolean);
     const statsLine = (items) =>
       items.map((item) => `<span>${item}</span>`).join("");
@@ -2598,6 +2650,14 @@ class Flightradar24Card extends HTMLElement {
     if (!this.shadowRoot || !this._config || !this._hass) {
       return;
     }
+    const closeDetailsBtn = this.shadowRoot.getElementById("close-details");
+    const resetViewBtn = this.shadowRoot.getElementById("reset-view");
+    if (closeDetailsBtn) {
+      closeDetailsBtn.textContent = t(this._hass, "close_details");
+    }
+    if (resetViewBtn) {
+      resetViewBtn.textContent = t(this._hass, "reset_view");
+    }
 
     const headerEl = this.shadowRoot.querySelector(".header");
     const titleEl = this.shadowRoot.getElementById("title");
@@ -2632,7 +2692,9 @@ class Flightradar24Card extends HTMLElement {
       if (flightsEl) flightsEl.style.display = "none";
       if (warningEl) {
         warningEl.style.display = "block";
-        warningEl.textContent = `Entity not found: ${this._config.entity}`;
+        warningEl.textContent = t(this._hass, "entity_not_found", {
+          entity: this._config.entity,
+        });
       }
       if (titleEl) titleEl.textContent = "Flightradar24";
       if (countEl) countEl.textContent = "";
@@ -2644,7 +2706,11 @@ class Flightradar24Card extends HTMLElement {
       state.attributes.friendly_name ||
       this._config.entity;
     if (titleEl) titleEl.textContent = name;
-    if (countEl) countEl.textContent = `${state.state} in area`;
+    if (countEl) {
+      countEl.textContent = t(this._hass, "count_in_area", {
+        count: state.state,
+      });
+    }
 
     const bounds = state.attributes.bounds;
     const parsed = this._parseBounds(bounds);
@@ -2658,7 +2724,7 @@ class Flightradar24Card extends HTMLElement {
       if (warningEl) {
         warningEl.style.display = "block";
         warningEl.textContent =
-          "No valid bounds attribute on this entity yet.";
+          t(this._hass, "no_bounds");
       }
     } else if (!mapEnabled) {
       if (mapWrap) mapWrap.style.display = "none";
@@ -2671,7 +2737,9 @@ class Flightradar24Card extends HTMLElement {
       } catch (error) {
         if (warningEl) {
           warningEl.style.display = "block";
-          warningEl.textContent = `Map failed to load: ${error}`;
+          warningEl.textContent = t(this._hass, "map_failed", {
+            error,
+          });
         }
       }
     }
@@ -2695,14 +2763,23 @@ class Flightradar24CardEditor extends HTMLElement {
   }
 
   set hass(hass) {
+    const language = hass?.locale?.language || hass?.language;
+    const languageChanged =
+      language && language !== (this._hass?.locale?.language || this._hass?.language);
     this._hass = hass;
     // Keep picker in sync without rebuilding the whole form on every hass tick.
     const picker = this.shadowRoot?.querySelector("ha-entity-picker");
     if (picker) {
       picker.hass = hass;
-    } else {
+    }
+    if (!picker || languageChanged) {
       this._render();
     }
+    ensureCardTranslations(hass).then((loaded) => {
+      if (loaded || languageChanged) {
+        this._render();
+      }
+    });
   }
 
   _fireConfigChanged(newConfig) {
@@ -2751,101 +2828,101 @@ class Flightradar24CardEditor extends HTMLElement {
         ha-entity-picker { display: block; width: 100%; }
       </style>
       <div class="row">
-        <label>Entity</label>
+        <label>${this._escape(t(this._hass, "editor_entity"))}</label>
         <div id="entity-picker"></div>
       </div>
       <div class="row">
-        <label>Title (optional)</label>
+        <label>${this._escape(t(this._hass, "editor_title"))}</label>
         <input type="text" id="title" value="${this._escape(this._config.title || "")}" />
       </div>
       <div class="row check">
         <input type="checkbox" id="show_header" ${this._config.show_header !== false ? "checked" : ""} />
-        <span>Show header</span>
+        <span>${this._escape(t(this._hass, "editor_show_header"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="show_flights" ${this._config.show_flights !== false ? "checked" : ""} />
-        <span>Show flights list</span>
+        <span>${this._escape(t(this._hass, "editor_show_flights"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="scroll_flights" ${this._config.scroll_flights !== false ? "checked" : ""} />
-        <span>Scroll flights list</span>
+        <span>${this._escape(t(this._hass, "editor_scroll_flights"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="show_map" ${this._config.show_map !== false ? "checked" : ""} />
-        <span>Show map</span>
+        <span>${this._escape(t(this._hass, "editor_show_map"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="show_tracks" ${this._config.show_tracks !== false ? "checked" : ""} />
-        <span>Show flight tracks</span>
+        <span>${this._escape(t(this._hass, "editor_show_tracks"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="show_area" ${this._config.show_area !== false ? "checked" : ""} />
-        <span>Show monitored area outline</span>
+        <span>${this._escape(t(this._hass, "editor_show_area"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="show_area_center" ${this._config.show_area_center !== false ? "checked" : ""} />
-        <span>Show area centre marker</span>
+        <span>${this._escape(t(this._hass, "editor_show_area_center"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="interactive_map" ${this._config.interactive_map === true ? "checked" : ""} />
-        <span>Enable map dragging and pinch zoom</span>
+        <span>${this._escape(t(this._hass, "editor_interactive_map"))}</span>
       </div>
       <div class="row check">
         <input type="checkbox" id="clear_selection_on_popup_close" ${this._config.clear_selection_on_popup_close !== false ? "checked" : ""} />
-        <span>Clear selection when details close</span>
+        <span>${this._escape(t(this._hass, "editor_clear_selection"))}</span>
       </div>
       <div class="row">
-        <label>Map style</label>
+        <label>${this._escape(t(this._hass, "editor_map_style"))}</label>
         <select id="map_style">
           ${Object.entries(MAP_STYLES)
             .map(([key, style]) => {
               const selected =
                 resolveMapStyle(this._config.map_style) === key ? "selected" : "";
-              return `<option value="${key}" ${selected}>${style.label}</option>`;
+              return `<option value="${key}" ${selected}>${this._escape(t(this._hass, style.labelKey))}</option>`;
             })
             .join("")}
         </select>
       </div>
       <div class="row">
-        <label>Map theme</label>
+        <label>${this._escape(t(this._hass, "editor_map_theme"))}</label>
         <select id="theme_mode">
-          ${Object.entries(THEME_MODES)
-            .map(([key, label]) => {
+          ${Object.entries(THEME_MODE_KEYS)
+            .map(([key, labelKey]) => {
               const selected =
                 resolveThemeMode(this._config.theme_mode) === key ? "selected" : "";
-              return `<option value="${key}" ${selected}>${label}</option>`;
+              return `<option value="${key}" ${selected}>${this._escape(t(this._hass, labelKey))}</option>`;
             })
             .join("")}
         </select>
       </div>
       <div class="row">
-        <label>List detail</label>
+        <label>${this._escape(t(this._hass, "editor_list_detail"))}</label>
         <select id="detail_level">
-          ${Object.entries(DETAIL_LEVELS)
-            .map(([key, label]) => {
+          ${Object.entries(DETAIL_LEVEL_KEYS)
+            .map(([key, labelKey]) => {
               const selected =
                 resolveDetailLevel(this._config.detail_level) === key
                   ? "selected"
                   : "";
-              return `<option value="${key}" ${selected}>${label}</option>`;
+              return `<option value="${key}" ${selected}>${this._escape(t(this._hass, labelKey))}</option>`;
             })
             .join("")}
         </select>
       </div>
       <div class="row">
-        <label>Zoom (optional, 1–19)</label>
+        <label>${this._escape(t(this._hass, "editor_zoom"))}</label>
         <input
           type="number"
           id="zoom"
           min="1"
           max="19"
           step="1"
-          placeholder="Auto"
+          placeholder="${this._escape(t(this._hass, "editor_zoom_auto"))}"
           value="${this._config.zoom != null ? this._escape(String(this._config.zoom)) : ""}"
         />
       </div>
       <div class="row">
-        <label>Aircraft icon size (optional, 12–64 px)</label>
+        <label>${this._escape(t(this._hass, "editor_icon_size"))}</label>
         <input
           type="number"
           id="icon_size"
@@ -2859,12 +2936,12 @@ class Flightradar24CardEditor extends HTMLElement {
       ${Object.entries(DISPLAY_UNITS)
         .map(([key, units]) => `
           <div class="row">
-            <label for="${key}">${units.label}</label>
+            <label for="${key}">${this._escape(t(this._hass, units.labelKey))}</label>
             <select id="${key}">
               ${Object.entries(units.options)
-                .map(([unit, label]) => {
+                .map(([unit, labelKey]) => {
                   const selected = resolveDisplayUnit(key, this._config[key]) === unit ? "selected" : "";
-                  return `<option value="${unit}" ${selected}>${label}</option>`;
+                  return `<option value="${unit}" ${selected}>${this._escape(t(this._hass, labelKey))}</option>`;
                 })
                 .join("")}
             </select>
@@ -2877,7 +2954,7 @@ class Flightradar24CardEditor extends HTMLElement {
     const picker = document.createElement("ha-entity-picker");
     picker.hass = this._hass;
     picker.value = this._config.entity || "";
-    picker.label = "Sensor";
+    picker.label = t(this._hass, "editor_sensor");
     picker.allowCustomEntity = true;
     // Prefer sensors; still allow typing any entity id.
     picker.includeDomains = ["sensor"];
@@ -3029,9 +3106,8 @@ customElements.define("flightradar24-card-editor", Flightradar24CardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "flightradar24-card",
-  name: "Flightradar24 Card",
-  description:
-    "Map of the monitored area with aircraft markers, optional flight tracks, and an optional area centre marker",
+  name: t(null, "picker_name"),
+  description: t(null, "picker_description"),
   preview: true,
   documentationURL:
     "https://github.com/AlexandrErohin/home-assistant-flightradar24",
