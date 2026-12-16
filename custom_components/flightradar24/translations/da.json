@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Kort over det overvågede område med flymarkører, valgfrie spor og valgfri centrumsmarkør",
-      "picker_description_tracking": "Følg ekstra sporede fly: kortet centreres på et live-fly med valgfri rute og live/planlagt liste"
+      "picker_description_tracking": "Følg ekstra sporede fly: kortet centreres på et live-fly med valgfri rute og live/planlagt liste",
+      "picker_name_most": "Flightradar24 mest sporede-kort",
+      "picker_description_most": "Fly, som flest personer følger på Flightradar24: rute, fly og antal klik",
+      "no_most_off": "Slå Mest sporede til for at indlæse listen",
+      "no_most": "Ingen mest sporede fly",
+      "count_most": "{count} mest sporede",
+      "clicks_count": "{count} klik",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "På jorden",
+      "editor_most_switch": "Kontakt Mest sporede"
     }
   }
 }

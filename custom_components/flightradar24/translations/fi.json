@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Valvotun alueen kartta lentokonemerkinnöillä, valinnaisilla reiteillä ja valinnaisella keskimerkillä",
-      "picker_description_tracking": "Seuraa lisälentoja: kartta keskittyy live-lentokoneeseen valinnaisella reitillä ja live/aikataulu-listalla"
+      "picker_description_tracking": "Seuraa lisälentoja: kartta keskittyy live-lentokoneeseen valinnaisella reitillä ja live/aikataulu-listalla",
+      "picker_name_most": "Flightradar24 seuratuimmat -kortti",
+      "picker_description_most": "Lennot, joita eniten ihmisiä seuraa Flightradar24:ssä: reitti, kone ja klikkausten määrä",
+      "no_most_off": "Ota Seuratuimmat käyttöön ladataksesi luettelon",
+      "no_most": "Ei seuratuimpia lentoja",
+      "count_most": "{count} seuratuinta",
+      "clicks_count": "{count} klikkausta",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "Maassa",
+      "editor_most_switch": "Seuratuimmat-kytkin"
     }
   }
 }

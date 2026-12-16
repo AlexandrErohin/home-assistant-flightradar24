@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Mapa sledované oblasti se značkami letadel, volitelnými stopami a volitelnou značkou středu",
-      "picker_description_tracking": "Sledovat další lety: mapa se vycentruje na živé letadlo s volitelnou trasou a seznamem živě/plánované"
+      "picker_description_tracking": "Sledovat další lety: mapa se vycentruje na živé letadlo s volitelnou trasou a seznamem živě/plánované",
+      "picker_name_most": "Karta nejsledovanějších Flightradar24",
+      "picker_description_most": "Lety, které na Flightradar24 sleduje nejvíc lidí: trasa, letadlo a počet kliknutí",
+      "no_most_off": "Zapněte «Nejsledovanější», aby se načetl seznam",
+      "no_most": "Žádné nejsledovanější lety",
+      "count_most": "{count} nejsledovanějších",
+      "clicks_count": "{count} kliknutí",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "Na zemi",
+      "editor_most_switch": "Přepínač Nejsledovanější"
     }
   }
 }

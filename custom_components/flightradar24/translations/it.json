@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Mappa dell'area monitorata con marcatori aeromobili, tracce opzionali e marcatore del centro opzionale",
-      "picker_description_tracking": "Segui voli aggiuntivi: la mappa si centra su un aeromobile in volo con rotta opzionale e elenco in volo/programmato"
+      "picker_description_tracking": "Segui voli aggiuntivi: la mappa si centra su un aeromobile in volo con rotta opzionale e elenco in volo/programmato",
+      "picker_name_most": "Scheda I più seguiti di Flightradar24",
+      "picker_description_most": "Voli che più persone seguono su Flightradar24: rotta, aereo e numero di clic",
+      "no_most_off": "Attiva «I più seguiti» per caricare l'elenco",
+      "no_most": "Nessun volo tra i più seguiti",
+      "count_most": "{count} più seguiti",
+      "clicks_count": "{count} clic",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "A terra",
+      "editor_most_switch": "Interruttore I più seguiti"
     }
   }
 }

@@ -43,10 +43,11 @@ It allows you:
 6. Create automations (example - [Automatically track a flight by your needs](#automation))
 7. Add a live [map card](#flightradar24-card) with aircraft markers and flight tracks to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/)
 8. Add a [tracking map card](#flightradar24-tracking-card) that follows additional tracked flights (live centred on the map, scheduled listed below)
-9. Add flights table for your area to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/) by [Lovelace Card](#lovelace)
-10. Add departures/arrivals boards of the selected airport to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/) by [Lovelace Airport Card](#lovelace-airport)
-11. Track your flight as [Device Tracker](#device-tracker) 
-12. Get info for last flights which were in your area or get info about latest exited flight by creating [Last Flights History Sensor](#last-flights) 
+9. Add a [most tracked card](#flightradar24-most-tracked-card) with the top flights people are watching on Flightradar24
+10. Add flights table for your area to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/) by [Lovelace Card](#lovelace)
+11. Add departures/arrivals boards of the selected airport to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/) by [Lovelace Airport Card](#lovelace-airport)
+12. Track your flight as [Device Tracker](#device-tracker) 
+13. Get info for last flights which were in your area or get info about latest exited flight by creating [Last Flights History Sensor](#last-flights) 
 
 <table>
   <tr>
@@ -511,6 +512,43 @@ zoom: 6
 
 On load the card selects the first **live** flight in the list (live rows are sorted above scheduled). If none are live, the map is hidden; it appears again when a flight becomes live. Only live rows can be selected; scheduled flights remain listed with a Scheduled badge. Flight links open the matching Flightradar24 page (`/data/flights/…` for scheduled, live session URL when airborne).
 
+### <a id="flightradar24-most-tracked-card">Flightradar24 Most Tracked Card</a>
+Built-in Lovelace card for the **Most tracked** switch (`switch.flightradar24_most_tracked`). It lists the top flights in the same layout as the flight list on the Map and Tracking cards: flight number, route, aircraft, and how many people are tracking it. There is no map — this feed has no positions. The flight number opens the flight on Flightradar24.
+
+Turn the **Most tracked** switch on, otherwise the card stays empty. The switch can sit on the dashboard or under **Settings → Devices & Services → Entities**.
+
+The card is registered automatically when the integration is loaded — no manual Lovelace resource setup is required.
+
+<p align="center"><img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-flightradar24/master/docs/media/most_tracked.jpg" width="55%"></p>
+
+#### Add via UI
+
+1. Go to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/)
+2. In the top right corner, select the three-dot menu, then select **Edit dashboard**
+3. Click **+ ADD CARD**, search for `Flightradar24 Most Tracked Card`, and select it
+4. Choose `switch.flightradar24_most_tracked`, set options if needed, and click **SAVE**
+
+#### Add via YAML
+
+```yaml
+type: custom:flightradar24-most-tracked-card
+entity: switch.flightradar24_most_tracked
+title: Most tracked
+show_header: true
+scroll_flights: true
+detail_level: full
+```
+
+#### Configuration options
+
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+| `entity` | string | — | **Required.** The **Most tracked** switch (`switch.flightradar24_most_tracked`). The list reads its `flights` attribute |
+| `title` | string | — | Optional card title. When omitted, the switch name is used |
+| `show_header` | boolean | `true` | Show the title and count |
+| `scroll_flights` | boolean | `true` | Cap the list at 280px with an inner scrollbar. Set to `false` to let the list grow |
+| `detail_level` | string | `full` | `full` shows city names; `compact` uses IATA codes |
+
 ### <a id="lovelace">Lovelace Card</a>
 You can add flight table to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/)
 
@@ -636,6 +674,8 @@ Switch `Most tracked` when is enabled - shows top 10 most tracked flights on Fli
 | airport_destination_city | Destination airport city name |
 
 #### Display on dashboard
+
+The [Most Tracked card](#flightradar24-most-tracked-card) lists these flights directly. A markdown card can show the same attribute:
 
 1. Go to your [Home Assistant dashboard](https://www.home-assistant.io/dashboards/)
 2. In the top right corner, select the three-dot menu, then select **Edit dashboard**

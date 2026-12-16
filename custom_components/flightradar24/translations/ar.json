@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "خريطة للمنطقة المراقبة مع علامات الطائرات ومسارات اختيارية وعلامة مركز اختيارية",
-      "picker_description_tracking": "تتبّع الرحلات الإضافية: تتمركز الخريطة على طائرة مباشرة مع مسار اختياري وقائمة مباشر/مجدول"
+      "picker_description_tracking": "تتبّع الرحلات الإضافية: تتمركز الخريطة على طائرة مباشرة مع مسار اختياري وقائمة مباشر/مجدول",
+      "picker_name_most": "بطاقة الأكثر تتبّعًا في Flightradar24",
+      "picker_description_most": "الرحلات التي يتابعها أكبر عدد من الأشخاص على Flightradar24: المسار والطائرة وعدد النقرات",
+      "no_most_off": "فعّل «الأكثر تتبّعًا» لتحميل القائمة",
+      "no_most": "لا توجد رحلات أكثر تتبّعًا",
+      "count_most": "{count} الأكثر تتبّعًا",
+      "clicks_count": "{count} نقرة",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "على الأرض",
+      "editor_most_switch": "مفتاح الأكثر تتبّعًا"
     }
   }
 }

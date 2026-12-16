@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "항공기 마커, 선택적 궤적 및 선택적 영역 중심 마커가 있는 감시 지역 지도",
-      "picker_description_tracking": "추가 추적 항공편: 지도가 실시간 항공기에 맞춰지며 선택적 항로와 실시간/예정 목록을 표시"
+      "picker_description_tracking": "추가 추적 항공편: 지도가 실시간 항공기에 맞춰지며 선택적 항로와 실시간/예정 목록을 표시",
+      "picker_name_most": "Flightradar24 가장 많이 추적됨 카드",
+      "picker_description_most": "Flightradar24에서 가장 많은 사람이 추적하는 항공편: 노선, 항공기, 클릭 수",
+      "no_most_off": "목록을 불러오려면 «가장 많이 추적됨»을 켜세요",
+      "no_most": "가장 많이 추적된 항공편 없음",
+      "count_most": "가장 많이 추적됨 {count}",
+      "clicks_count": "클릭 {count}",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "지상",
+      "editor_most_switch": "가장 많이 추적됨 스위치"
     }
   }
 }

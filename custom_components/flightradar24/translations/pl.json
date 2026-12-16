@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Mapa monitorowanego obszaru ze znacznikami samolotów, opcjonalnymi trasami i znacznikiem środka",
-      "picker_description_tracking": "Śledź dodatkowe loty: mapa centruje się na samolocie na żywo z opcjonalną trasą i listą na żywo/zaplanowane"
+      "picker_description_tracking": "Śledź dodatkowe loty: mapa centruje się na samolocie na żywo z opcjonalną trasą i listą na żywo/zaplanowane",
+      "picker_name_most": "Karta najczęściej śledzonych Flightradar24",
+      "picker_description_most": "Loty, które śledzi najwięcej osób na Flightradar24: trasa, samolot i liczba kliknięć",
+      "no_most_off": "Włącz «Najczęściej śledzone», aby załadować listę",
+      "no_most": "Brak najczęściej śledzonych lotów",
+      "count_most": "{count} najczęściej śledzonych",
+      "clicks_count": "{count} kliknięć",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "Na ziemi",
+      "editor_most_switch": "Przełącznik Najczęściej śledzone"
     }
   }
 }

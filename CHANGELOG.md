@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 - Arabic translation ([#379](https://github.com/AlexandrErohin/home-assistant-flightradar24/pull/379))
 - Map and Tracking cards follow the Home Assistant language via `config_panel` translations (all locales), with English fallback ([#377](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/377))
 - Switch **Area tracking** stops polling flights in the configured area. Additional tracked flights, airport data and Most tracked keep updating ([#376](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/376))
+- Lovelace card **Flightradar24 Most Tracked** lists the top flights from the Most tracked switch, in the same flight-list layout as the Map and Tracking cards
 
 ### Changed
 
@@ -18,6 +19,7 @@ All notable changes to this project are documented in this file.
 
 - English altitude labels now say feet; leftover English `for` in Spanish/French/Swedish, typos in Swedish/Danish temperature units and Dutch altitude/interval labels; unused `clear_tracked` translation key removed from all locales
 - Tracking card Live / Scheduled / Aircraft status badges stay legible in Home Assistant dark mode ([#375](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/375))
+- Most Tracked card squawk meta showed the bare `squawk_code` key instead of `Squawk {code}` because card `t()` called `hass.localize` without ICU placeholder values
 
 ## [2.8.0] - 2026-12-02
 

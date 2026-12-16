@@ -84,8 +84,17 @@ export const CARD_STRINGS_EN = {
   editor_icon_size: "Aircraft icon size (optional, 12-64 px)",
   picker_name: "Flightradar24 Card",
   picker_name_tracking: "Flightradar24 Tracking Card",
+  picker_name_most: "Flightradar24 Most Tracked Card",
   picker_description: "Map of the monitored area with aircraft markers, optional flight tracks, and an optional area centre marker",
   picker_description_tracking: "Follow additional tracked flights: map centres on a live aircraft with optional airport+track route and a live/scheduled list",
+  picker_description_most: "Top flights people are watching on Flightradar24, with route, aircraft and click count",
+  no_most_off: "Turn on Most tracked to load this list",
+  no_most: "No most tracked flights",
+  count_most: "{count} most tracked",
+  clicks_count: "{count} clicks",
+  squawk_code: "Squawk {code}",
+  on_ground: "On ground",
+  editor_most_switch: "Most tracked switch",
 };
 
 const _loadedLanguages = new Set();
@@ -106,17 +115,28 @@ function _substitute(template, vars) {
 
 /**
  * Translate a card string. Falls back to English when hass/localize is missing.
+ * Pass vars into hass.localize so ICU placeholders (e.g. {code}) are filled;
+ * calling localize without them fails formatting (HA returns a Translation error string).
  */
 export function t(hass, key, vars) {
   const fallback = CARD_STRINGS_EN[key] || key;
-  let translated = fallback;
   if (hass?.localize) {
-    const fromHa = hass.localize(`${KEY_PREFIX}${key}`);
-    if (fromHa && fromHa !== `${KEY_PREFIX}${key}`) {
-      translated = fromHa;
+    const fullKey = `${KEY_PREFIX}${key}`;
+    const fromHa = vars
+      ? hass.localize(fullKey, vars)
+      : hass.localize(fullKey);
+    // Missing key → ""; format failure → "Translation error: …" / "Translation Error: …"
+    if (
+      fromHa &&
+      fromHa !== fullKey &&
+      !fromHa.startsWith("Translation error:") &&
+      !fromHa.startsWith("Translation Error:") &&
+      !fromHa.startsWith("Translation ")
+    ) {
+      return fromHa;
     }
   }
-  return _substitute(translated, vars);
+  return _substitute(fallback, vars);
 }
 
 /**

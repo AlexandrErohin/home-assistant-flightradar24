@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Karta över det övervakade området med flygplansmarkörer, valfria spår och valfri mittmarkör",
-      "picker_description_tracking": "Följ extra spårade flyg: kartan centreras på ett live-flygplan med valfri rutt och live/schemalagd lista"
+      "picker_description_tracking": "Följ extra spårade flyg: kartan centreras på ett live-flygplan med valfri rutt och live/schemalagd lista",
+      "picker_name_most": "Flightradar24 mest spårade-kort",
+      "picker_description_most": "Flyg som flest personer följer på Flightradar24: rutt, flygplan och antal klick",
+      "no_most_off": "Slå på Mest spårade för att läsa in listan",
+      "no_most": "Inga mest spårade flyg",
+      "count_most": "{count} mest spårade",
+      "clicks_count": "{count} klick",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "På marken",
+      "editor_most_switch": "Brytare Mest spårade"
     }
   }
 }

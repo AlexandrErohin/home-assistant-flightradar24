@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Карта контрольованої зони з маркерами літаків, опційними треками та маркером центру",
-      "picker_description_tracking": "Стеження за додатковими рейсами: карта центрується на живому літаку з опційним маршрутом і списком live/розклад"
+      "picker_description_tracking": "Стеження за додатковими рейсами: карта центрується на живому літаку з опційним маршрутом і списком live/розклад",
+      "picker_name_most": "Картка найвідстежуваніших Flightradar24",
+      "picker_description_most": "Рейси, за якими зараз стежить найбільше людей на Flightradar24: маршрут, літак і кількість переглядів",
+      "no_most_off": "Увімкніть «Найбільше відстежуються», щоб завантажити список",
+      "no_most": "Немає найвідстежуваніших рейсів",
+      "count_most": "{count} найвідстежуваніших",
+      "clicks_count": "{count} переглядів",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "На землі",
+      "editor_most_switch": "Перемикач «Найбільше відстежуються»"
     }
   }
 }

@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Map of the monitored area with aircraft markers, optional flight tracks, and an optional area centre marker",
-      "picker_description_tracking": "Follow additional tracked flights: map centres on a live aircraft with optional airport+track route and a live/scheduled list"
+      "picker_description_tracking": "Follow additional tracked flights: map centres on a live aircraft with optional airport+track route and a live/scheduled list",
+      "picker_name_most": "Flightradar24 Most Tracked Card",
+      "picker_description_most": "Top flights people are watching on Flightradar24, with route, aircraft and click count",
+      "no_most_off": "Turn on Most tracked to load this list",
+      "no_most": "No most tracked flights",
+      "count_most": "{count} most tracked",
+      "clicks_count": "{count} clicks",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "On ground",
+      "editor_most_switch": "Most tracked switch"
     }
   }
 }

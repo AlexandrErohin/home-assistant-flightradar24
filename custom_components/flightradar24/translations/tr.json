@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Uçak işaretçileri, isteğe bağlı uçuş izleri ve isteğe bağlı alan merkezi ile izlenen alan haritası",
-      "picker_description_tracking": "Ek izlenen uçuşları takip et: harita canlı bir uçağa merkezlenir, isteğe bağlı rota ve canlı/planlı liste"
+      "picker_description_tracking": "Ek izlenen uçuşları takip et: harita canlı bir uçağa merkezlenir, isteğe bağlı rota ve canlı/planlı liste",
+      "picker_name_most": "Flightradar24 En çok izlenen kartı",
+      "picker_description_most": "Flightradar24'te en çok kişinin izlediği uçuşlar: rota, uçak ve tıklama sayısı",
+      "no_most_off": "Listeyi yüklemek için «En çok izlenen» anahtarını açın",
+      "no_most": "En çok izlenen uçuş yok",
+      "count_most": "{count} en çok izlenen",
+      "clicks_count": "{count} tıklama",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "Yerde",
+      "editor_most_switch": "En çok izlenen anahtarı"
     }
   }
 }

@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Peta area yang dipantau dengan penanda pesawat, jejak opsional, dan penanda pusat opsional",
-      "picker_description_tracking": "Ikuti penerbangan tambahan: peta berpusat pada pesawat langsung dengan rute opsional dan daftar langsung/terjadwal"
+      "picker_description_tracking": "Ikuti penerbangan tambahan: peta berpusat pada pesawat langsung dengan rute opsional dan daftar langsung/terjadwal",
+      "picker_name_most": "Kartu Paling banyak dilacak Flightradar24",
+      "picker_description_most": "Penerbangan yang paling banyak diikuti orang di Flightradar24: rute, pesawat, dan jumlah klik",
+      "no_most_off": "Aktifkan «Paling banyak dilacak» untuk memuat daftar",
+      "no_most": "Tidak ada penerbangan paling banyak dilacak",
+      "count_most": "{count} paling banyak dilacak",
+      "clicks_count": "{count} klik",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "Di darat",
+      "editor_most_switch": "Sakelar Paling banyak dilacak"
     }
   }
 }

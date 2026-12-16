@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "监控区域地图，含飞机标记、可选轨迹和可选区域中心标记",
-      "picker_description_tracking": "追踪额外航班：地图以实时飞机为中心，可选航线以及实时/计划列表"
+      "picker_description_tracking": "追踪额外航班：地图以实时飞机为中心，可选航线以及实时/计划列表",
+      "picker_name_most": "Flightradar24 被追踪最多卡片",
+      "picker_description_most": "Flightradar24 上被最多人追踪的航班：航线、机型和点击数",
+      "no_most_off": "打开「被追踪最多」以加载列表",
+      "no_most": "没有被追踪最多的航班",
+      "count_most": "{count} 个被追踪最多",
+      "clicks_count": "{count} 次点击",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "地面",
+      "editor_most_switch": "被追踪最多开关"
     }
   }
 }

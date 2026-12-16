@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Карта кантраляванай зоны з маркерамі самалётаў, апцыянальнымі трэкамі і маркерам цэнтра",
-      "picker_description_tracking": "Сачэнне за дадатковымі рэйсамі: карта цэнтруецца на жывым самалёце з апцыянальным маршрутам і спісам live/расклад"
+      "picker_description_tracking": "Сачэнне за дадатковымі рэйсамі: карта цэнтруецца на жывым самалёце з апцыянальным маршрутам і спісам live/расклад",
+      "picker_name_most": "Картка самых адсочваемых Flightradar24",
+      "picker_description_most": "Рэйсы, за якімі зараз сочыць больш за ўсё людзей на Flightradar24: маршрут, самалёт і лік праглядаў",
+      "no_most_off": "Уключыце «Самыя адсочваемыя», каб загрузіць спіс",
+      "no_most": "Няма самых адсочваемых рэйсаў",
+      "count_most": "{count} самых адсочваемых",
+      "clicks_count": "{count} праглядаў",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "На зямлі",
+      "editor_most_switch": "Пераключальнік «Самыя адсочваемыя»"
     }
   }
 }

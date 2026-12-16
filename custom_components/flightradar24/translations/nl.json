@@ -233,7 +233,16 @@
       "picker_name": "Flightradar24 Card",
       "picker_name_tracking": "Flightradar24 Tracking Card",
       "picker_description": "Kaart van het bewaakte gebied met vliegtuigmarkeringen, optionele vliegroutes en een optionele markering in het midden van het gebied",
-      "picker_description_tracking": "Volg extra gevolgde vluchten: kaart centreert op een live vliegtuig met optionele luchthaven+spoorroute en een live/geplande lijst"
+      "picker_description_tracking": "Volg extra gevolgde vluchten: kaart centreert op een live vliegtuig met optionele luchthaven+spoorroute en een live/geplande lijst",
+      "picker_name_most": "Flightradar24 meest gevolgde kaart",
+      "picker_description_most": "Vluchten die nu de meeste mensen op Flightradar24 volgen: route, vliegtuig en aantal klikken",
+      "no_most_off": "Zet Meest gevolgde vluchten aan om de lijst te laden",
+      "no_most": "Geen meest gevolgde vluchten",
+      "count_most": "{count} meest gevolgd",
+      "clicks_count": "{count} klikken",
+      "squawk_code": "Squawk {code}",
+      "on_ground": "Aan de grond",
+      "editor_most_switch": "Schakelaar Meest gevolgde vluchten"
     }
   }
 }

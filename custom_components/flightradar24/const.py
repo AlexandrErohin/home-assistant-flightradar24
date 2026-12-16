@@ -32,6 +32,11 @@ JSMODULES = [
         "filename": "flightradar24-tracking-card.js",
         "version": INTEGRATION_VERSION,
     },
+    {
+        "name": "Flightradar24 Most Tracked Card",
+        "filename": "flightradar24-most-tracked-card.js",
+        "version": INTEGRATION_VERSION,
+    },
 ]
 
 CONF_MIN_ALTITUDE = "min_altitude"
