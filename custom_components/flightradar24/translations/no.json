@@ -241,6 +241,16 @@
       "count_most": "{count} mest sporet",
       "clicks_count": "{count} klikk",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Ubemannet luftfartøy har mistet styringslenken i henhold til gjeldende prosedyrer",
+      "squawk_7500": "Ulovlig innblanding eller kapring av luftfartøyet",
+      "squawk_7500_detail": "Flygingen kan være i fare",
+      "squawk_7600": "Radiosvikt",
+      "squawk_7600_detail": "Vanlig toveis radiokommunikasjon er brutt",
+      "squawk_7601": "Særskilt europeisk prosedyre ved radiosvikt",
+      "squawk_7601_detail": "IFR-flygingen fortsetter under visuelle forhold og lander på nærmeste egnede flyplass",
+      "squawk_7700": "Generell nødsituasjon",
+      "squawk_7700_detail": "Luftfartøyet trenger nødhjelp",
       "on_ground": "På bakken",
       "editor_most_switch": "Bryter Mest sporet"
     }

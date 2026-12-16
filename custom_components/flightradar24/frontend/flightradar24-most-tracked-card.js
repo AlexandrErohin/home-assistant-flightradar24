@@ -7,8 +7,13 @@
 const __fr24I18n = await import(
   `./flightradar24-i18n.js${new URL(import.meta.url).search}`
 );
-const { t, ensureCardTranslations, formatLocaleNumber, localizeCustomCard } =
-  __fr24I18n;
+const {
+  t,
+  ensureCardTranslations,
+  formatLocaleNumber,
+  formatSquawk,
+  localizeCustomCard,
+} = __fr24I18n;
 
 const DEFAULT_DETAIL_LEVEL = "full";
 
@@ -211,6 +216,10 @@ class Flightradar24MostTrackedCard extends HTMLElement {
         font-size: 0.85rem;
       }
       .route-sep { opacity: 0.7; }
+      .squawk-emergency {
+        color: #e53935;
+        font-weight: 600;
+      }
     `;
   }
 
@@ -332,18 +341,18 @@ class Flightradar24MostTrackedCard extends HTMLElement {
     const clicks = Number(flight.clicks);
     const meta = [];
     if (Number.isFinite(clicks)) {
-      meta.push(
-        t(this._hass, "clicks_count", {
+      meta.push({
+        text: t(this._hass, "clicks_count", {
           count: formatLocaleNumber(this._hass, clicks),
-        })
-      );
+        }),
+      });
     }
-    const squawk = String(flight.squawk ?? "").trim();
+    const squawk = formatSquawk(this._hass, flight.squawk);
     if (squawk) {
-      meta.push(t(this._hass, "squawk_code", { code: squawk }));
+      meta.push(squawk);
     }
     if (Number(flight.on_ground) === 1 || flight.on_ground === true) {
-      meta.push(t(this._hass, "on_ground"));
+      meta.push({ text: t(this._hass, "on_ground") });
     }
     return {
       label:
@@ -453,9 +462,15 @@ class Flightradar24MostTrackedCard extends HTMLElement {
     if (snap.meta.length) {
       const meta = document.createElement("div");
       meta.className = "flight-meta";
-      for (const text of snap.meta) {
+      for (const item of snap.meta) {
         const span = document.createElement("span");
-        span.textContent = text;
+        span.textContent = item.text;
+        if (item.emergency) {
+          span.className = "squawk-emergency";
+        }
+        if (item.title) {
+          span.title = item.title;
+        }
         meta.appendChild(span);
       }
       row.appendChild(meta);

@@ -10,6 +10,7 @@ const {
   t,
   ensureCardTranslations,
   formatLocaleNumber,
+  formatSquawk,
   localizeCustomCard,
 } = __fr24I18n;
 
@@ -1297,6 +1298,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       progress: this._flightProgressInfo(flight),
       speed: live ? this._formatSpeed(flight.ground_speed) : null,
       altitude: live ? this._formatAltitude(flight.altitude) : null,
+      squawk: formatSquawk(this._hass, flight.squawk),
       trackedType: type,
       statusLabel: this._statusLabel(type),
       clickable: live,
@@ -1539,8 +1541,22 @@ class Flightradar24TrackingCard extends HTMLElement {
     }
   }
 
+  _metaItems(snap) {
+    const items = [];
+    if (snap.speed) {
+      items.push({ text: snap.speed });
+    }
+    if (snap.altitude) {
+      items.push({ text: snap.altitude });
+    }
+    if (snap.squawk) {
+      items.push(snap.squawk);
+    }
+    return items;
+  }
+
   _setMeta(row, snap) {
-    const stats = [snap.speed || "", snap.altitude || ""].filter(Boolean);
+    const stats = this._metaItems(snap);
     let meta = row.querySelector(":scope > .flight-meta");
     if (!stats.length) {
       if (meta) {
@@ -1554,14 +1570,20 @@ class Flightradar24TrackingCard extends HTMLElement {
       row.appendChild(meta);
     }
     const existing = [...meta.children];
-    stats.forEach((text, index) => {
+    stats.forEach((item, index) => {
       let span = existing[index];
       if (!span) {
         span = document.createElement("span");
         meta.appendChild(span);
       }
-      if (span.textContent !== text) {
-        span.textContent = text;
+      if (span.textContent !== item.text) {
+        span.textContent = item.text;
+      }
+      span.classList.toggle("squawk-emergency", !!item.emergency);
+      if (item.title) {
+        span.title = item.title;
+      } else {
+        span.removeAttribute("title");
       }
     });
     for (let i = stats.length; i < existing.length; i++) {
@@ -1695,7 +1717,10 @@ class Flightradar24TrackingCard extends HTMLElement {
     if (
       !prev ||
       prev.speed !== snap.speed ||
-      prev.altitude !== snap.altitude
+      prev.altitude !== snap.altitude ||
+      prev.squawk?.text !== snap.squawk?.text ||
+      prev.squawk?.emergency !== snap.squawk?.emergency ||
+      prev.squawk?.title !== snap.squawk?.title
     ) {
       this._setMeta(row, snap);
     }
@@ -2053,6 +2078,10 @@ class Flightradar24TrackingCard extends HTMLElement {
         margin-left: 26px;
         color: var(--secondary-text-color);
         font-size: 0.85rem;
+      }
+      .squawk-emergency {
+        color: #e53935;
+        font-weight: 600;
       }
       .flight-progress {
         flex-direction: column;

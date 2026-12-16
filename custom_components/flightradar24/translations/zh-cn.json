@@ -241,6 +241,16 @@
       "count_most": "{count} 个被追踪最多",
       "clicks_count": "{count} 次点击",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "无人驾驶航空器已按适用程序失去控制链路",
+      "squawk_7500": "非法干扰或劫持航空器",
+      "squawk_7500_detail": "航班可能面临危险",
+      "squawk_7600": "无线电通信失效",
+      "squawk_7600_detail": "正常的双向无线电通信中断",
+      "squawk_7601": "无线电失效时的欧洲特殊程序",
+      "squawk_7601_detail": "IFR飞行将在目视条件下继续，并在最近的合适机场着陆",
+      "squawk_7700": "一般紧急情况",
+      "squawk_7700_detail": "航空器需要紧急援助",
       "on_ground": "地面",
       "editor_most_switch": "被追踪最多开关"
     }

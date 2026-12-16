@@ -241,6 +241,16 @@
       "count_most": "{count} seuratuinta",
       "clicks_count": "{count} klikkausta",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Miehittämätön ilma-alus on menettänyt ohjauslinkin sovellettavien menettelyjen mukaisesti",
+      "squawk_7500": "Laiton puuttuminen tai ilma-aluksen kaappaus",
+      "squawk_7500_detail": "Lento voi olla vaarassa",
+      "squawk_7600": "Radioyhteyden katkeaminen",
+      "squawk_7600_detail": "Normaali kaksisuuntainen radioyhteys on häiriintynyt",
+      "squawk_7601": "Erityinen eurooppalainen menettely radioyhteyden katketessa",
+      "squawk_7601_detail": "IFR-lento jatkuu näkösääolosuhteissa ja laskeutuu lähimmälle sopivalle lentopaikalle",
+      "squawk_7700": "Yleinen hätätilanne",
+      "squawk_7700_detail": "Ilma-alus tarvitsee hätäapua",
       "on_ground": "Maassa",
       "editor_most_switch": "Seuratuimmat-kytkin"
     }

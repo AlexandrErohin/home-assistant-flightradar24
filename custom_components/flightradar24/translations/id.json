@@ -241,6 +241,16 @@
       "count_most": "{count} paling banyak dilacak",
       "clicks_count": "{count} klik",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Pesawat nirawak kehilangan tautan kendali sesuai prosedur yang berlaku",
+      "squawk_7500": "Campur tangan gelap atau pembajakan pesawat",
+      "squawk_7500_detail": "Penerbangan mungkin dalam bahaya",
+      "squawk_7600": "Kegagalan komunikasi radio",
+      "squawk_7600_detail": "Komunikasi radio dua arah yang normal terganggu",
+      "squawk_7601": "Prosedur Eropa khusus saat kegagalan radio",
+      "squawk_7601_detail": "Penerbangan IFR dilanjutkan dalam kondisi visual dan mendarat di bandar udara yang sesuai terdekat",
+      "squawk_7700": "Keadaan darurat umum",
+      "squawk_7700_detail": "Pesawat memerlukan bantuan darurat",
       "on_ground": "Di darat",
       "editor_most_switch": "Sakelar Paling banyak dilacak"
     }

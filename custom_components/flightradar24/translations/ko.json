@@ -241,6 +241,16 @@
       "count_most": "가장 많이 추적됨 {count}",
       "clicks_count": "클릭 {count}",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "무인 항공기가 해당 절차에 따라 제어 링크를 상실함",
+      "squawk_7500": "불법 개입 또는 항공기 납치",
+      "squawk_7500_detail": "항공편에 위험이 있을 수 있습니다",
+      "squawk_7600": "무선 통신 두절",
+      "squawk_7600_detail": "정상적인 양방향 무선 통신이 끊겼습니다",
+      "squawk_7601": "무선 통신 두절 시 유럽 특별 절차",
+      "squawk_7601_detail": "IFR 비행은 시계 비행 조건으로 계속되어 가장 가까운 적합한 비행장에 착륙합니다",
+      "squawk_7700": "일반 비상 상황",
+      "squawk_7700_detail": "항공기에 긴급 지원이 필요합니다",
       "on_ground": "지상",
       "editor_most_switch": "가장 많이 추적됨 스위치"
     }

@@ -241,6 +241,16 @@
       "count_most": "{count} mais rastreados",
       "clicks_count": "{count} cliques",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Aeronave não tripulada perdeu o enlace de controle de acordo com os procedimentos aplicáveis",
+      "squawk_7500": "Interferência ilícita ou sequestro da aeronave",
+      "squawk_7500_detail": "O voo pode estar em perigo",
+      "squawk_7600": "Falha de radiocomunicações",
+      "squawk_7600_detail": "A radiocomunicação bidirecional normal está interrompida",
+      "squawk_7601": "Procedimento europeu especial em caso de falha de rádio",
+      "squawk_7601_detail": "O voo IFR continua em condições visuais e pousa no aeródromo adequado mais próximo",
+      "squawk_7700": "Emergência geral",
+      "squawk_7700_detail": "A aeronave precisa de assistência de emergência",
       "on_ground": "No solo",
       "editor_most_switch": "Interruptor Mais rastreados"
     }

@@ -241,6 +241,16 @@
       "count_most": "{count} najczęściej śledzonych",
       "clicks_count": "{count} kliknięć",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Bezzałogowy statek powietrzny utracił łącze sterowania zgodnie z obowiązującymi procedurami",
+      "squawk_7500": "Bezprawna ingerencja lub porwanie statku powietrznego",
+      "squawk_7500_detail": "Lot może być zagrożony",
+      "squawk_7600": "Awaria łączności radiowej",
+      "squawk_7600_detail": "Zwykła dwukierunkowa łączność radiowa jest zakłócona",
+      "squawk_7601": "Specjalna europejska procedura przy awarii łączności radiowej",
+      "squawk_7601_detail": "Lot IFR będzie kontynuowany w warunkach widzenia z lądowaniem na najbliższym odpowiednim lotnisku",
+      "squawk_7700": "Ogólna sytuacja awaryjna",
+      "squawk_7700_detail": "Statek powietrzny wymaga pomocy w nagłym wypadku",
       "on_ground": "Na ziemi",
       "editor_most_switch": "Przełącznik Najczęściej śledzone"
     }

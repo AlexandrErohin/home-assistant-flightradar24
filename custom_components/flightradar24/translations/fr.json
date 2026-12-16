@@ -241,6 +241,16 @@
       "count_most": "{count} les plus suivis",
       "clicks_count": "{count} clics",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Aéronef sans pilote ayant perdu la liaison de contrôle conformément aux procédures applicables",
+      "squawk_7500": "Intervention illicite ou détournement de l'aéronef",
+      "squawk_7500_detail": "Le vol peut être en danger",
+      "squawk_7600": "Panne radio",
+      "squawk_7600_detail": "La radiocommunication bilatérale normale est interrompue",
+      "squawk_7601": "Procédure européenne particulière en cas de panne radio",
+      "squawk_7601_detail": "Le vol IFR se poursuit en conditions visuelles et atterrit sur l'aérodrome approprié le plus proche",
+      "squawk_7700": "Situation d'urgence générale",
+      "squawk_7700_detail": "L'aéronef a besoin d'une assistance d'urgence",
       "on_ground": "Au sol",
       "editor_most_switch": "Interrupteur Les plus suivis"
     }

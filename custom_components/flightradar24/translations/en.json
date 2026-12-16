@@ -241,6 +241,16 @@
       "count_most": "{count} most tracked",
       "clicks_count": "{count} clicks",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Unmanned aircraft lost its control link in accordance with applicable procedures",
+      "squawk_7500": "Unlawful interference or hijacking",
+      "squawk_7500_detail": "The flight may be in danger",
+      "squawk_7600": "Radio communication failure",
+      "squawk_7600_detail": "Normal two-way radio communication is impaired",
+      "squawk_7601": "Special European radio-failure procedure",
+      "squawk_7601_detail": "The IFR flight continues in visual conditions and lands at the nearest suitable aerodrome",
+      "squawk_7700": "General emergency",
+      "squawk_7700_detail": "The aircraft requires emergency assistance",
       "on_ground": "On ground",
       "editor_most_switch": "Most tracked switch"
     }

@@ -10,6 +10,7 @@ const {
   t,
   ensureCardTranslations,
   formatLocaleNumber,
+  formatSquawk,
   localizeCustomCard,
 } = __fr24I18n;
 
@@ -665,6 +666,7 @@ class Flightradar24Card extends HTMLElement {
       closest: this._formatDistance(flight.closest_distance),
       speed: this._formatSpeed(flight.ground_speed),
       altitude: this._formatAltitude(flight.altitude),
+      squawk: formatSquawk(this._hass, flight.squawk),
       selected: this._selectedFlightId === this._flightId(flight),
     };
   }
@@ -1192,18 +1194,32 @@ class Flightradar24Card extends HTMLElement {
     }
   }
 
-  _setMeta(row, snap) {
-    const stats = [
-      snap.distance != null
-        ? t(this._hass, "meta_dist", { distance: snap.distance })
-        : "",
-      snap.closest != null
-        ? t(this._hass, "meta_closest", { distance: snap.closest })
-        : "",
-      snap.speed || "",
-      snap.altitude || "",
-    ].filter(Boolean);
+  _metaItems(snap) {
+    const items = [];
+    if (snap.distance != null) {
+      items.push({
+        text: t(this._hass, "meta_dist", { distance: snap.distance }),
+      });
+    }
+    if (snap.closest != null) {
+      items.push({
+        text: t(this._hass, "meta_closest", { distance: snap.closest }),
+      });
+    }
+    if (snap.speed) {
+      items.push({ text: snap.speed });
+    }
+    if (snap.altitude) {
+      items.push({ text: snap.altitude });
+    }
+    if (snap.squawk) {
+      items.push(snap.squawk);
+    }
+    return items;
+  }
 
+  _setMeta(row, snap) {
+    const stats = this._metaItems(snap);
     let meta = row.querySelector(":scope > .flight-meta");
     if (!stats.length) {
       if (meta) {
@@ -1218,14 +1234,20 @@ class Flightradar24Card extends HTMLElement {
     }
 
     const existing = [...meta.children];
-    stats.forEach((text, index) => {
+    stats.forEach((item, index) => {
       let span = existing[index];
       if (!span) {
         span = document.createElement("span");
         meta.appendChild(span);
       }
-      if (span.textContent !== text) {
-        span.textContent = text;
+      if (span.textContent !== item.text) {
+        span.textContent = item.text;
+      }
+      span.classList.toggle("squawk-emergency", !!item.emergency);
+      if (item.title) {
+        span.title = item.title;
+      } else {
+        span.removeAttribute("title");
       }
     });
     for (let i = stats.length; i < existing.length; i++) {
@@ -1341,7 +1363,10 @@ class Flightradar24Card extends HTMLElement {
       prev.distance !== snap.distance ||
       prev.closest !== snap.closest ||
       prev.speed !== snap.speed ||
-      prev.altitude !== snap.altitude
+      prev.altitude !== snap.altitude ||
+      prev.squawk?.text !== snap.squawk?.text ||
+      prev.squawk?.emergency !== snap.squawk?.emergency ||
+      prev.squawk?.title !== snap.squawk?.title
     ) {
       this._setMeta(row, snap);
     }
@@ -1671,6 +1696,10 @@ class Flightradar24Card extends HTMLElement {
         color: var(--secondary-text-color);
         font-size: 0.85rem;
       }
+      .squawk-emergency {
+        color: #e53935;
+        font-weight: 600;
+      }
       .flight-progress {
         flex-direction: column;
         align-items: stretch;
@@ -1886,6 +1915,13 @@ class Flightradar24Card extends HTMLElement {
       #map.map-dark .popup-route,
       #map.map-dark .popup-stats {
         color: #b0b0b0;
+      }
+      .popup-line.squawk-emergency {
+        color: #c62828;
+        font-weight: 600;
+      }
+      #map.map-dark .popup-line.squawk-emergency {
+        color: #ff8a80;
       }
       #map.map-dark .popup-fr24-link {
         color: #64b5f6;
@@ -2289,6 +2325,14 @@ class Flightradar24Card extends HTMLElement {
         ? this._escape(t(this._hass, "meta_min", { distance: closest }))
         : "",
     ].filter(Boolean);
+    const squawk = formatSquawk(this._hass, flight.squawk);
+    const squawkHtml = squawk
+      ? `<div class="popup-line popup-stats${
+          squawk.emergency ? " squawk-emergency" : ""
+        }"${
+          squawk.title ? ` title="${this._escape(squawk.title)}"` : ""
+        }>${this._escape(squawk.text)}</div>`
+      : "";
     const statsLine = (items) =>
       items.map((item) => `<span>${item}</span>`).join("");
 
@@ -2312,6 +2356,7 @@ class Flightradar24Card extends HTMLElement {
               ? `<div class="popup-line popup-stats">${statsLine(distanceStats)}</div>`
               : ""
           }
+          ${squawkHtml}
         </div>
       </div>
     `;

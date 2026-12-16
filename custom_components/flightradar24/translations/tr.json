@@ -241,6 +241,16 @@
       "count_most": "{count} en çok izlenen",
       "clicks_count": "{count} tıklama",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "İnsansız hava aracı geçerli prosedürlere göre kontrol bağlantısını kaybetti",
+      "squawk_7500": "Yasa dışı müdahale veya hava aracının kaçırılması",
+      "squawk_7500_detail": "Uçuş tehlike altında olabilir",
+      "squawk_7600": "Telsiz haberleşme arızası",
+      "squawk_7600_detail": "Normal iki yönlü telsiz haberleşmesi kesildi",
+      "squawk_7601": "Telsiz arızasında özel Avrupa prosedürü",
+      "squawk_7601_detail": "IFR uçuşu görerek koşullarda sürer ve en yakın uygun meydana iner",
+      "squawk_7700": "Genel acil durum",
+      "squawk_7700_detail": "Hava aracının acil yardıma ihtiyacı var",
       "on_ground": "Yerde",
       "editor_most_switch": "En çok izlenen anahtarı"
     }

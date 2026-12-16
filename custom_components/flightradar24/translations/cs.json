@@ -241,6 +241,16 @@
       "count_most": "{count} nejsledovanějších",
       "clicks_count": "{count} kliknutí",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Bezpilotní letadlo ztratilo řídicí spojení podle příslušných postupů",
+      "squawk_7500": "Protiprávní zásah nebo únos letadla",
+      "squawk_7500_detail": "Letu může hrozit nebezpečí",
+      "squawk_7600": "Výpadek radiového spojení",
+      "squawk_7600_detail": "Běžné obousměrné radiové spojení je narušeno",
+      "squawk_7601": "Zvláštní evropský postup při výpadku radiového spojení",
+      "squawk_7601_detail": "Let IFR bude pokračovat za viditelnosti s přistáním na nejbližším vhodném letišti",
+      "squawk_7700": "Obecná nouzová situace",
+      "squawk_7700_detail": "Letadlo potřebuje nouzovou pomoc",
       "on_ground": "Na zemi",
       "editor_most_switch": "Přepínač Nejsledovanější"
     }

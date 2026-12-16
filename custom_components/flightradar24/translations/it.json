@@ -241,6 +241,16 @@
       "count_most": "{count} più seguiti",
       "clicks_count": "{count} clic",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Aeromobile senza pilota ha perso il collegamento di controllo secondo le procedure applicabili",
+      "squawk_7500": "Interferenza illecita o dirottamento dell'aeromobile",
+      "squawk_7500_detail": "Il volo può essere in pericolo",
+      "squawk_7600": "Avaria delle radiocomunicazioni",
+      "squawk_7600_detail": "La normale radiocomunicazione bidirezionale è interrotta",
+      "squawk_7601": "Procedura europea speciale per avaria radio",
+      "squawk_7601_detail": "Il volo IFR prosegue in condizioni visive con atterraggio sull'aerodromo idoneo più vicino",
+      "squawk_7700": "Emergenza generale",
+      "squawk_7700_detail": "L'aeromobile richiede assistenza di emergenza",
       "on_ground": "A terra",
       "editor_most_switch": "Interruttore I più seguiti"
     }

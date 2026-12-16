@@ -93,6 +93,16 @@ export const CARD_STRINGS_EN = {
   count_most: "{count} most tracked",
   clicks_count: "{count} clicks",
   squawk_code: "Squawk {code}",
+  squawk_emergency: "Squawk {code} - {reason}",
+  squawk_7400: "Unmanned aircraft lost its control link in accordance with applicable procedures",
+  squawk_7500: "Unlawful interference or hijacking",
+  squawk_7500_detail: "The flight may be in danger",
+  squawk_7600: "Radio communication failure",
+  squawk_7600_detail: "Normal two-way radio communication is impaired",
+  squawk_7601: "Special European radio-failure procedure",
+  squawk_7601_detail: "The IFR flight continues in visual conditions and lands at the nearest suitable aerodrome",
+  squawk_7700: "General emergency",
+  squawk_7700_detail: "The aircraft requires emergency assistance",
   on_ground: "On ground",
   editor_most_switch: "Most tracked switch",
 };
@@ -137,6 +147,60 @@ export function t(hass, key, vars) {
     }
   }
   return _substitute(fallback, vars);
+}
+
+/**
+ * Mode A codes with a fixed emergency meaning.
+ * Other squawks are temporary ATC assignments and stay unlabeled.
+ */
+export const EMERGENCY_SQUAWK = {
+  "7400": { reason: "squawk_7400" },
+  "7500": { reason: "squawk_7500", detail: "squawk_7500_detail" },
+  "7600": { reason: "squawk_7600", detail: "squawk_7600_detail" },
+  "7601": { reason: "squawk_7601", detail: "squawk_7601_detail" },
+  "7700": { reason: "squawk_7700", detail: "squawk_7700_detail" },
+};
+
+function _normalizeSquawk(code) {
+  if (code == null || code === false) {
+    return "";
+  }
+  const text = String(code).trim();
+  if (!text || text === "None" || text === "null") {
+    return "";
+  }
+  if (!/^\d{1,4}$/.test(text)) {
+    return text;
+  }
+  const padded = text.padStart(4, "0");
+  return padded === "0000" ? "" : padded;
+}
+
+/**
+ * Label for a flight squawk. Emergency codes include the translated reason
+ * and a longer explanation for the title tooltip.
+ * Returns null when the flight has no squawk.
+ */
+export function formatSquawk(hass, code) {
+  const squawk = _normalizeSquawk(code);
+  if (!squawk) {
+    return null;
+  }
+  const entry = EMERGENCY_SQUAWK[squawk];
+  if (!entry) {
+    return {
+      text: t(hass, "squawk_code", { code: squawk }),
+      emergency: false,
+      title: "",
+    };
+  }
+  const reason = t(hass, entry.reason);
+  const detail = entry.detail ? t(hass, entry.detail) : "";
+  return {
+    text: t(hass, "squawk_emergency", { code: squawk, reason }),
+    emergency: true,
+    title: detail,
+  };
 }
 
 /**

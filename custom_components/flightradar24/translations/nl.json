@@ -241,6 +241,16 @@
       "count_most": "{count} meest gevolgd",
       "clicks_count": "{count} klikken",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Onbemand luchtvaartuig heeft de besturingsverbinding verloren volgens de geldende procedures",
+      "squawk_7500": "Wederrechtelijke verstoring of kaping van het luchtvaartuig",
+      "squawk_7500_detail": "De vlucht kan in gevaar zijn",
+      "squawk_7600": "Uitval van radiocommunicatie",
+      "squawk_7600_detail": "De normale tweerichtingsradioverbinding is verstoord",
+      "squawk_7601": "Bijzondere Europese procedure bij radio-uitval",
+      "squawk_7601_detail": "De IFR-vlucht gaat verder onder zichtomstandigheden en landt op het dichtstbijzijnde geschikte vliegveld",
+      "squawk_7700": "Algemene noodsituatie",
+      "squawk_7700_detail": "Het luchtvaartuig heeft noodhulp nodig",
       "on_ground": "Aan de grond",
       "editor_most_switch": "Schakelaar Meest gevolgde vluchten"
     }

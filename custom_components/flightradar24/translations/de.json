@@ -241,6 +241,16 @@
       "count_most": "{count} meistverfolgt",
       "clicks_count": "{count} Klicks",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Unbemanntes Luftfahrzeug hat die Steuerverbindung gemäß den geltenden Verfahren verloren",
+      "squawk_7500": "Widerrechtliche Einwirkung oder Entführung des Luftfahrzeugs",
+      "squawk_7500_detail": "Dem Flug kann Gefahr drohen",
+      "squawk_7600": "Funkausfall",
+      "squawk_7600_detail": "Der normale bidirektionale Funkverkehr ist gestört",
+      "squawk_7601": "Besonderes europäisches Verfahren bei Funkausfall",
+      "squawk_7601_detail": "Der IFR-Flug wird unter Sichtbedingungen fortgesetzt und landet auf dem nächstgelegenen geeigneten Flugplatz",
+      "squawk_7700": "Allgemeiner Notfall",
+      "squawk_7700_detail": "Das Luftfahrzeug benötigt Notfallhilfe",
       "on_ground": "Am Boden",
       "editor_most_switch": "Schalter „Meistverfolgt“"
     }

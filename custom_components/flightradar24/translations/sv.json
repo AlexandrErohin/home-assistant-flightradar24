@@ -241,6 +241,16 @@
       "count_most": "{count} mest spårade",
       "clicks_count": "{count} klick",
       "squawk_code": "Squawk {code}",
+      "squawk_emergency": "Squawk {code} - {reason}",
+      "squawk_7400": "Obemannat luftfartyg har förlorat styrlänken enligt tillämpliga förfaranden",
+      "squawk_7500": "Olaglig störning eller kapning av luftfartyget",
+      "squawk_7500_detail": "Flygningen kan vara i fara",
+      "squawk_7600": "Radiobortfall",
+      "squawk_7600_detail": "Den normala tvåvägsradiokommunikationen är bruten",
+      "squawk_7601": "Särskilt europeiskt förfarande vid radiobortfall",
+      "squawk_7601_detail": "IFR-flygningen fortsätter under visuella förhållanden och landar på närmaste lämpliga flygplats",
+      "squawk_7700": "Allmänt nödläge",
+      "squawk_7700_detail": "Luftfartyget behöver nödhjälp",
       "on_ground": "På marken",
       "editor_most_switch": "Brytare Mest spårade"
     }

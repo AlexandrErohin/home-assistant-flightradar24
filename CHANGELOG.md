@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
 - Map and Tracking cards follow the Home Assistant language via `config_panel` translations (all locales), with English fallback ([#377](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/377))
 - Switch **Area tracking** stops polling flights in the configured area. Additional tracked flights, airport data and Most tracked keep updating ([#376](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/376))
 - Lovelace card **Flightradar24 Most Tracked** lists the top flights from the Most tracked switch, in the same flight-list layout as the Map and Tracking cards
+- Emergency squawk codes 7400, 7500, 7600, 7601 and 7700 are shown in red with a translated reason (`Squawk 7600 - radio communication failure`) on the Most Tracked, Map and Tracking cards. Any other squawk stays `Squawk {code}`
 
 ### Changed
 
