@@ -5,7 +5,7 @@ from time import time
 from random import randint
 from .client import FlightRadarClient, endpoint_in_cooldown
 from FlightRadarAPI import Flight, Entity
-from .helper import to_int, to_float, get_value, within_search_position_rounding
+from .helper import to_int, to_float, get_value, normalize_url, within_search_position_rounding
 from .event import EventManager
 from ..const import (
     EVENT_ENTRY,
@@ -1074,9 +1074,9 @@ class FlightProcessor:
             'flight_number': get_value(flight, ['identification', 'number', 'default']),
             'callsign': get_value(flight, ['identification', 'callsign']),
             'aircraft_registration': get_value(flight, ['aircraft', 'registration']),
-            'aircraft_photo_small': get_value(flight, ['aircraft', 'images', 'thumbnails', 0, 'src']),
-            'aircraft_photo_medium': get_value(flight, ['aircraft', 'images', 'medium', 0, 'src']),
-            'aircraft_photo_large': get_value(flight, ['aircraft', 'images', 'large', 0, 'src']),
+            'aircraft_photo_small': normalize_url(get_value(flight, ['aircraft', 'images', 'thumbnails', 0, 'src'])),
+            'aircraft_photo_medium': normalize_url(get_value(flight, ['aircraft', 'images', 'medium', 0, 'src'])),
+            'aircraft_photo_large': normalize_url(get_value(flight, ['aircraft', 'images', 'large', 0, 'src'])),
             'aircraft_model': get_value(flight, ['aircraft', 'model', 'text']),
             'aircraft_code': get_value(flight, ['aircraft', 'model', 'code']),
             'airline': get_value(flight, ['airline', 'name']),
