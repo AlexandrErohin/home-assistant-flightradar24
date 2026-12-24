@@ -51,8 +51,6 @@ class FlightRadar24SensorRequiredKeysMixin:
 
 @dataclass
 class FlightRadar24SensorEntityDescription(SensorEntityDescription, FlightRadar24SensorRequiredKeysMixin):
-    """A class that describes sensor entities."""
-
     # When set, native_unit_of_measurement follows the integration unit options.
     unit_kind: str | None = None
 
@@ -415,7 +413,6 @@ TRACKED_RECORD_KEYS = (
 
 
 def _compact_tracked_flights(flights: list) -> list[dict[str, Any]]:
-    """Strip tracked flights to the fields Recorder is allowed to store."""
     return [
         {key: flight.get(key) for key in TRACKED_RECORD_KEYS}
         for flight in flights
@@ -443,7 +440,7 @@ class FlightRadar24Sensor(CoordinatorEntity[FlightRadar24Coordinator], SensorEnt
     _attr_has_entity_name = True
     entity_description: FlightRadar24SensorEntityDescription
 
-    # TELL THE RECORDER TO IGNORE THE MASSIVE FLIGHTS ARRAY
+    # Flight lists and METAR payloads would dominate Recorder history.
     _unrecorded_attributes = frozenset({"flights", "metar", "observation_time", "pressure_inHg"})
 
     def __init__(
@@ -452,7 +449,6 @@ class FlightRadar24Sensor(CoordinatorEntity[FlightRadar24Coordinator], SensorEnt
             description: FlightRadar24SensorEntityDescription,
             entry_id: str,
     ) -> None:
-        """Initialize."""
         self.entity_description = description
         super().__init__(coordinator)
         self._attr_device_info = coordinator.device_info
@@ -467,7 +463,6 @@ class FlightRadar24Sensor(CoordinatorEntity[FlightRadar24Coordinator], SensorEnt
 
     @property
     def native_unit_of_measurement(self) -> str | None:
-        """Return the unit, including config-driven airport weather units."""
         kind = self.entity_description.unit_kind
         if kind == "temperature":
             return (
@@ -494,7 +489,6 @@ class FlightRadar24Sensor(CoordinatorEntity[FlightRadar24Coordinator], SensorEnt
         return self.entity_description.native_unit_of_measurement
 
     def _current_extra_attributes(self) -> dict[str, Any] | None:
-        """Build the attributes dict for this update, or None if the sensor has none."""
         if self.entity_description.attributes is None:
             return None
         attributes = self.entity_description.attributes(self.coordinator)
@@ -510,9 +504,7 @@ class FlightRadar24Sensor(CoordinatorEntity[FlightRadar24Coordinator], SensorEnt
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator.
-
-        Only write HA state when the native value or attributes actually change.
+        """Only write HA state when the native value or attributes actually change.
         A custom last_updated timestamp used to change every poll and created a
         recorder row even when the count stayed 0 (#308, #312).
         """
@@ -555,12 +547,7 @@ class FlightRadar24Sensor(CoordinatorEntity[FlightRadar24Coordinator], SensorEnt
 
 
 class FlightRadar24RestoreSensor(FlightRadar24Sensor, RestoreSensor):
-    """Additional tracked flights.
-
-    Entity attributes:
-      flights           — full live payload (unrecorded) for Lovelace/templates
-      flights_recorded  — compact identity list (recorded) for reboot restore
-    """
+    """flights stays unrecorded; flights_recorded is the compact identity list reboot restore needs."""
 
     _unrecorded_attributes = frozenset({"flights"})
 
@@ -572,12 +559,11 @@ class FlightRadar24RestoreSensor(FlightRadar24Sensor, RestoreSensor):
         }
 
     async def async_added_to_hass(self):
-        """Restore tracked flights on startup."""
         await super().async_added_to_hass()
         last_state = await self.async_get_last_state()
 
         if last_state:
-            # Prefer full live payload; fall back to compact identity list
+            # Recorder keeps only flights_recorded, so a restart falls back to identities.
             restored = (
                 last_state.attributes.get("flights")
                 or last_state.attributes.get("flights_recorded")

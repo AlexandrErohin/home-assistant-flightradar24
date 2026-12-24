@@ -59,7 +59,6 @@ class FlightRadar24Tracker(CoordinatorEntity, TrackerEntity):
         self.async_write_ha_state()
 
     def _current_flight_info(self) -> dict:
-        """Resolve initial and subsequent flight data without writing state."""
         info = self.info
         if not info:
             info = next(
@@ -102,31 +101,25 @@ class FlightRadar24Tracker(CoordinatorEntity, TrackerEntity):
 
     @property
     def entity_picture(self) -> str | None:
-        # This tells the map to show the actual photo of the plane!
         return self.info.get('aircraft_photo_small')
 
     @property
     def name(self) -> str:
-        # If no flight is currently tracked, return the default domain name
         if not self.info:
             return DOMAIN
 
-        # Check what the user selected in the Integration Options
         style = self.coordinator.config_entry.data.get(
             CONF_TRACKER_NAME_STYLE, CONF_TRACKER_NAME_DEFAULT
         )
 
-        # Safely grab the flight data, falling back to 'N/A' if it's missing
         callsign = self.info.get('callsign') or self.info.get('flight_number') or "Unknown"
         reg = self.info.get('aircraft_registration') or callsign
         origin = self.info.get('airport_origin_code_iata') or "N/A"
         dest = self.info.get('airport_destination_code_iata') or "N/A"
 
-        # Piece the string together based on their preference!
         if style == TRACKER_NAME_CALLSIGN_ROUTE:
             return f"{callsign} ({origin} - {dest})"
         elif style == TRACKER_NAME_REG_ROUTE:
             return f"{reg} ({origin} - {dest})"
 
-        # Default fallback (Callsign only)
         return callsign

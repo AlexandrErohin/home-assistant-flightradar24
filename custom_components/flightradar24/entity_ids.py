@@ -7,7 +7,7 @@ from .const import STABLE_ENTITY_OBJECT_IDS
 
 
 def suggest_entity_id(hass: HomeAssistant, entity_id_format: str, key: str) -> str:
-    """Return a unique entity_id based on the stable English object_id for *key*."""
+    """Pinned to the English object id so a translated display name does not rename the entity (#265)."""
     return async_generate_entity_id(
         entity_id_format,
         STABLE_ENTITY_OBJECT_IDS[key],

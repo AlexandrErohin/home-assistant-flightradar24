@@ -25,8 +25,6 @@ class AirportStats:
 
 @dataclass
 class AirportWeather:
-    """Canonical METAR-derived weather from FR24 airport pluginData."""
-
     wind_direction_degree: float | None = None
     wind_direction_text: str | None = None
     wind_speed_kmh: float | None = None
@@ -170,7 +168,7 @@ class AirportProcessor:
 
     def _update_schedule(self, schedule: ScheduleType, data: list) -> None:
         flights = []
-        # Remote airport (from/to); local side is this tracked airport.
+        # Schedule rows name the other airport; gate and baggage belong to this one.
         remote = 'origin' if schedule == ScheduleType.ARRIVAL else 'destination'
         local = 'destination' if schedule == ScheduleType.ARRIVAL else 'origin'
         i = 0
@@ -199,7 +197,6 @@ class AirportProcessor:
                 'airport_terminal': get_value(item, ['airport', remote, 'info', 'terminal']),
                 'airport_gate': get_value(item, ['airport', remote, 'info', 'gate']),
                 'airport_baggage': get_value(item, ['airport', remote, 'info', 'baggage']),
-                # Terminal / gate / baggage at the tracked airport.
                 'terminal': get_value(item, ['airport', local, 'info', 'terminal']),
                 'gate': get_value(item, ['airport', local, 'info', 'gate']),
                 'baggage': get_value(item, ['airport', local, 'info', 'baggage']),

@@ -1,8 +1,3 @@
-/**
- * Flightradar24 Tracking Lovelace card.
- * Follows a live flight from sensor.flightradar24_additional_tracked:
- * selected aircraft stays map-centred (north up), list below marks live vs scheduled.
- */
 const __fr24I18n = await import(
   `./flightradar24-i18n.js${new URL(import.meta.url).search}`
 );
@@ -47,7 +42,6 @@ const DEFAULT_VIEW = [20, 0];
 /** Cap auto-fit so short hops do not zoom into the runway. */
 const FIT_ROUTE_MAX_ZOOM = 12;
 
-/** Follow HA theme (auto), or force light/dark basemap treatment. */
 const THEME_MODE_KEYS = {
   auto: "theme_auto",
   light: "theme_light",
@@ -58,7 +52,6 @@ const DEFAULT_THEME_MODE = "auto";
 /** Raster styles that look wrong on dark dashboards; satellite is left as-is. */
 const DARK_FILTER_STYLES = new Set(["osm", "topo"]);
 
-/** follow = aircraft-centred fixed zoom; fit_route = show origin + destination. */
 const ZOOM_MODE_KEYS = {
   follow: "zoom_follow",
   fit_route: "zoom_fit_route",
@@ -456,10 +449,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     return `${this._flightId(flight)}|${origin[0]},${origin[1]}|${destination[0]},${destination[1]}`;
   }
 
-  /**
-   * Frame origin, destination, and the aircraft when both airports are known.
-   * Returns false when airports are missing so the caller can fall back to follow zoom.
-   */
+  // Missing airports return false so the caller can fall back to follow zoom.
   _fitRouteViewport(flight, { animate = false } = {}) {
     if (!this._map || !window.L || !flight) {
       return false;
@@ -494,7 +484,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       try {
         this._map.remove();
       } catch (_error) {
-        // ignore — container may already be gone on refresh
+        // Refresh can remove the container before Leaflet finishes tearing down.
       }
       this._map = null;
     }
@@ -517,7 +507,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       try {
         this._map.removeLayer(this._planeMarker);
       } catch (_error) {
-        // ignore
+        // Layer may already be gone after a partial teardown.
       }
     }
     this._planeMarker = null;
@@ -525,7 +515,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       try {
         this._map.removeLayer(this._routeLayer);
       } catch (_error) {
-        // ignore
+        // Layer may already be gone after a partial teardown.
       }
     }
     this._routeLayer = null;
@@ -545,10 +535,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     };
   }
 
-  /**
-   * Dead-reckon lat/lon for dt seconds using ground speed (knots) and heading
-   * (degrees, 0 = north, clockwise).
-   */
+  // Ground speed is knots and heading is degrees clockwise from north.
   _extrapolatePosition(lat, lon, headingDeg, speedKnots, dtSeconds) {
     if (
       !Number.isFinite(lat) ||
@@ -625,10 +612,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     };
   }
 
-  /**
-   * Seed or refresh motion from a sensor fix.
-   * Coast under-speeds between fixes; a new fix starts a catch-up to the reported point.
-   */
+  // Coast under-speeds between fixes so the next reported point is usually still ahead.
   _applyFlightMotion(flight, { flightChanged = false } = {}) {
     const targetLat = Number(flight.latitude);
     const targetLon = Number(flight.longitude);
@@ -947,11 +931,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     }
   }
 
-  /**
-   * Format a unix timestamp as HH:MM.
-   * When utcOffsetSeconds is provided (FR24 airport timezone offset), the time
-   * is shown in that airport's local zone rather than the browser's.
-   */
+  // Airport times use the FR24 timezone offset, not the browser zone.
   _formatTimestamp(value, utcOffsetSeconds = null) {
     if (value == null || value === "") {
       return null;
@@ -1018,7 +998,6 @@ class Flightradar24TrackingCard extends HTMLElement {
     };
   }
 
-  /** City endpoint time in the airport's local timezone, with abbr when known. */
   _flightLegTime(flight, leg) {
     const timestamp = this._flightLegTimestamp(flight, leg);
     if (timestamp == null) {
@@ -1063,12 +1042,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     return 2 * earthKm * Math.asin(Math.min(1, Math.sqrt(a)));
   }
 
-  /**
-   * FR24-style progress: yellow flown segment + labels
-   * "~3,237 km, 04:10 ago" / "~8,998 km, in 10:34".
-   * Distances are great-circle (origin→aircraft, aircraft→destination);
-   * times use absolute unix timestamps (timezone-independent).
-   */
+  // Progress times use absolute unix timestamps so the airport timezone does not shift them.
   _flightProgressInfo(flight) {
     if (!flight) {
       return null;
@@ -1810,7 +1784,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     if (!flightsEl?.classList) {
       return;
     }
-    // false = grow with content (no inner scrollbar); default keeps 280px cap.
+    // scroll_flights false lets the list grow instead of clipping at the 280px cap.
     flightsEl.classList.toggle(
       "no-scroll",
       this._config?.scroll_flights === false
@@ -2283,7 +2257,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       try {
         this._map.removeLayer(this._tileLayer);
       } catch (_error) {
-        // ignore
+        // Layer may already be detached.
       }
       this._tileLayer = null;
     }
@@ -2328,11 +2302,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     return Math.min(64, Math.max(12, Math.round(value)));
   }
 
-  /**
-   * Map marker SVG. Airplanes rotate with heading (art points north at 0°).
-   * Helicopters stay upright — mdi:helicopter is a side elevation, so rotating
-   * it by heading looks upside-down.
-   */
+  // mdi:helicopter is a side elevation, so rotating it by heading looks upside-down.
   _planeIcon(L, flight) {
     const heading = flight?.heading;
     const helicopter = this._isHelicopter(flight);
@@ -2344,7 +2314,6 @@ class Flightradar24TrackingCard extends HTMLElement {
     const size = this._configuredIconSize();
     const svgSize = Math.max(8, size - 2);
     const anchor = size / 2;
-    // Airplane: Material airplane. Helicopter: mdi-helicopter (always upright).
     const path = helicopter
       ? "M3,3H17V5H3V3M23,6V10.5L14.75,12.2C14.91,12.6 15,13.04 15,13.5C15,14.9 14.18,16.1 13,16.66V17L13,19H16V21H4A3,3 0 0,1 1,18V17H3V18A1,1 0 0,0 4,19H5V16.74C3.25,16.13 2,14.46 2,12.5C2,10 4,8 6.5,8H9V6H11V8H21V6H23M11,19V17H7V19H11M7.5,10C6.12,10 5,10.9 5,12C5,13.1 6.12,14 7.5,14C8.88,14 10,13.1 10,12C10,10.9 8.88,10 7.5,10Z"
       : "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
@@ -2422,11 +2391,6 @@ class Flightradar24TrackingCard extends HTMLElement {
     }
   }
 
-  /**
-   * Build the followed-flight path:
-   * origin (if any) → coordinates trail → current position → destination (if any).
-   * No destination ⇒ origin + coordinates; no origin ⇒ coordinates (+ destination).
-   */
   _buildRouteLatLngs(flight) {
     if (!flight) {
       return [];
@@ -2476,7 +2440,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       try {
         this._map.removeLayer(this._routeLayer);
       } catch (_error) {
-        // ignore
+        // Layer may already be gone after a partial teardown.
       }
       this._routeLayer = null;
     }
@@ -2495,7 +2459,6 @@ class Flightradar24TrackingCard extends HTMLElement {
       ? [Number(flight.latitude), Number(flight.longitude)]
       : null;
 
-    // Flown path up to the aircraft; remaining leg to destination dashed.
     let splitIndex = points.length;
     if (current) {
       for (let i = points.length - 1; i >= 0; i--) {
@@ -2550,7 +2513,6 @@ class Flightradar24TrackingCard extends HTMLElement {
   _markerIconKey(flight) {
     const size = this._configuredIconSize();
     if (this._isHelicopter(flight)) {
-      // Upright icon — heading does not affect the glyph.
       return `1:${size}`;
     }
     return `0:${String(flight?.heading ?? "")}:${size}`;
@@ -2618,7 +2580,7 @@ class Flightradar24TrackingCard extends HTMLElement {
       }).addTo(map);
       this._planeMarker._frIconKey = this._markerIconKey(flight);
     } else {
-      // Always refresh icon/title on flight switch; heading-only updates use the key.
+      // A flight switch can keep the same heading key, so the icon still has to change.
       const iconKey = this._markerIconKey(flight);
       if (flightChanged || this._planeMarker._frIconKey !== iconKey) {
         this._planeMarker._frIconKey = iconKey;
@@ -2719,8 +2681,7 @@ class Flightradar24TrackingCard extends HTMLElement {
     const selected = this._resolveSelectedFlight(flights);
     if (warningEl) warningEl.style.display = "none";
 
-    // Map only while enabled and a live flight is followed; hide when disabled,
-    // scheduled-only, or empty — and show again as soon as one becomes live.
+    // A scheduled-only or empty list has no live position to follow.
     const mapEnabled = this._config.show_map !== false;
     if (!mapEnabled || !selected) {
       if (mapWrap) mapWrap.style.display = "none";

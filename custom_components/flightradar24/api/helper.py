@@ -24,12 +24,11 @@ def http_status(error: BaseException) -> int | None:
 
 
 def is_timeout(error: BaseException) -> bool:
-    """True when the request ran into the HTTP timeout (curl error 28)."""
+    """curl reports the HTTP timeout as error 28, including when the exception type is wrapped."""
     return isinstance(error, Timeout) or getattr(error, 'code', None) == CURL_TIMEOUT_CODE
 
 
 def is_login_auth_error(error: BaseException) -> bool:
-    """True when login failed because credentials were rejected."""
     return http_status(error) in (401, 403)
 
 
@@ -52,7 +51,7 @@ def to_float(element: Any) -> None | float:
 
 
 def longitude_delta(lon_a: float, lon_b: float) -> float:
-    """Smallest absolute longitude difference in degrees (handles ±180°)."""
+    """Wrap at ±180° so a point just across the date line stays a short distance."""
     return abs((lon_a - lon_b + 180.0) % 360.0 - 180.0)
 
 

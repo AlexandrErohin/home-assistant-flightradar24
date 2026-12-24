@@ -67,7 +67,7 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         self.airport = AirportProcessor(client)
         self.enable_tracker: bool = False
         self.scanning: bool = True
-        # Area feed is on until the Area tracking switch is restored or turned off (#376).
+        # On until the Area tracking switch is restored, so a fresh setup still polls bounds (#376).
         self.fetch_area: bool = True
         # Setup no longer fails on an unverified session (that would leave every
         # entity unavailable through HA's retry backoff). Instead, pretend the
@@ -80,7 +80,7 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         # First poll after setup only fetches area + tracked; most_tracked and
         # airport are prefetched during setup (and on every later poll).
         self._first_poll: bool = True
-        # monotonic time of the last airport details request (None: never asked).
+        # None until the first airport details request.
         self._airport_last_refresh: float | None = None
         # Background airport refresh must not stack while a previous hang runs.
         self._airport_task: asyncio.Task | None = None
@@ -196,7 +196,7 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
             await self._run(self._check_session)
 
         self._first_poll = False
-        # Drain the event queue once per cycle (events accumulate across steps).
+        # Events stay queued until every poll step finishes, then fire once.
         self.event_manager.fire_events(self.config_entry.title, self._fire)
         # Off the return path: interval + in-flight task prevent stacked hangs.
         self._schedule_airport_refresh()
@@ -221,11 +221,9 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         return False
 
     def mark_airport_details_fresh(self) -> None:
-        """Record that airport details were just fetched successfully."""
         self._airport_last_refresh = monotonic()
 
     def _airport_due(self) -> bool:
-        """True when the airport interval allows another details request."""
         if self._airport_last_refresh is None:
             return True
         return monotonic() - self._airport_last_refresh >= AIRPORT_REFRESH_INTERVAL
@@ -254,7 +252,6 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         await self.hass.async_add_executor_job(self.flight.update_most_tracked)
 
     async def _update_airport(self) -> None:
-        """Refresh the airport when due (prefetch / tests)."""
         if not self._airport_due():
             return
         await self._fetch_airport()

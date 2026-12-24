@@ -1,4 +1,3 @@
-// Dependency-free tracking card tests: node --test tests/test_tracking_card.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
@@ -710,7 +709,6 @@ test('selecting another live flight moves the marker and updates the route', asy
 
 test('city times use airport local timezone', () => {
   const { card } = loadCard();
-  // 2026-01-01 12:00:00 UTC
   const utcNoon = Date.UTC(2026, 0, 1, 12, 0, 0) / 1000;
   const flight = {
     id: '42a2ec2d',

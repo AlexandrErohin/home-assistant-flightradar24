@@ -1,4 +1,3 @@
-// Dependency-free card regression tests: node --test tests/test_card_navigation.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');

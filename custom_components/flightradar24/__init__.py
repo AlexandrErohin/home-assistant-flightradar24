@@ -52,8 +52,6 @@ _LOGGER = getLogger(__name__)
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Set up the integration (frontend registration once)."""
-
     async def _register_frontend(_event=None) -> None:
         await JSModuleRegistration(hass).async_register()
 

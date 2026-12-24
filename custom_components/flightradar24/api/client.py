@@ -38,7 +38,6 @@ _request_lock = Lock()
 
 
 def endpoint_in_cooldown(endpoint: str) -> bool:
-    """True while *endpoint* is paused after a failure or HTTP 429."""
     return _cooldown_remaining(endpoint) > 0
 
 
@@ -49,7 +48,6 @@ def _cooldown_remaining(endpoint: str) -> float:
 
 
 def _retry_after_seconds(error: BaseException) -> int | None:
-    """Parse Retry-After from the HTTP response, if FR24/Cloudflare sent one."""
     response = getattr(error, 'response', None)
     headers = getattr(response, 'headers', None)
     if headers is None:

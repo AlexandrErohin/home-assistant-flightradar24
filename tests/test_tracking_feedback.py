@@ -22,7 +22,7 @@ from custom_components.flightradar24.text import (
 
 @pytest.fixture
 def coordinator(hass):
-    """Create a coordinator without making external API requests."""
+    """Stub the client so these checks never call FR24."""
     return FlightRadar24Coordinator(
         hass=hass,
         bounds="1,-1,-1,1",

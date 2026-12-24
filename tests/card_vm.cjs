@@ -1,4 +1,4 @@
-// Load Lovelace card scripts into a vm context (cards use top-level await import).
+// Cards use top-level await import, which the vm fixtures cannot execute.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');

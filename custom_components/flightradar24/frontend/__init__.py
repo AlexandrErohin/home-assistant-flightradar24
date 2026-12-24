@@ -1,5 +1,3 @@
-"""JavaScript module registration for Lovelace cards."""
-
 from __future__ import annotations
 
 from logging import getLogger
@@ -16,14 +14,11 @@ _LOGGER = getLogger(__name__)
 
 
 class JSModuleRegistration:
-    """Registers JavaScript modules in Home Assistant."""
-
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self.lovelace = self.hass.data.get("lovelace")
 
     async def async_register(self) -> None:
-        """Register frontend resources."""
         await self._async_register_path()
         mode = getattr(self.lovelace, "mode", None) or getattr(
             self.lovelace, "resource_mode", "yaml"
@@ -32,7 +27,6 @@ class JSModuleRegistration:
             await self._async_wait_for_lovelace_resources()
 
     async def _async_register_path(self) -> None:
-        """Register the static HTTP path."""
         try:
             await self.hass.http.async_register_static_paths(
                 [StaticPathConfig(URL_BASE, Path(__file__).parent, False)]
@@ -42,8 +36,6 @@ class JSModuleRegistration:
             _LOGGER.debug("Path already registered: %s", URL_BASE)
 
     async def _async_wait_for_lovelace_resources(self) -> None:
-        """Wait for Lovelace resources to load."""
-
         async def _check_loaded(_now: Any) -> None:
             if self.lovelace is None:
                 self.lovelace = self.hass.data.get("lovelace")
@@ -56,7 +48,6 @@ class JSModuleRegistration:
         await _check_loaded(0)
 
     async def _async_register_modules(self) -> None:
-        """Register or update JavaScript modules."""
         existing_resources = [
             resource
             for resource in self.lovelace.resources.async_items()

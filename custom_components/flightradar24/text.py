@@ -31,7 +31,7 @@ class FlightRadar24TextRequiredKeys:
 
 @dataclass
 class FlightRadar24TextEntityDescription(TextEntityDescription, FlightRadar24TextRequiredKeys):
-    """A class that describes sensor entities."""
+    pass
 
 
 FLIGHT_SENSOR_TYPES: tuple[FlightRadar24TextEntityDescription, ...] = (
@@ -133,7 +133,6 @@ class FlightRadar24TextAirport(
         self.async_write_ha_state()
 
     async def async_added_to_hass(self) -> None:
-        """Restore last value; drop a code FR24 does not know."""
         await super().async_added_to_hass()
 
         last_state = await self.async_get_last_state()

@@ -28,11 +28,10 @@ class FlightRadar24ButtonEntityDescriptionMixin:
 class FlightRadar24ButtonEntityDescription(
     ButtonEntityDescription, FlightRadar24ButtonEntityDescriptionMixin
 ):
-    """A class that describes button entities for the host."""
+    pass
 
 
 async def clear_tracked_button(coordinator: FlightRadar24Coordinator) -> None:
-    """Async wrapper to clear tracked flights (sync method)."""
     coordinator.flight.clear_tracked()
     coordinator.async_update_listeners()
 

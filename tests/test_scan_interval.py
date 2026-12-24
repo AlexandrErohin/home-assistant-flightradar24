@@ -135,7 +135,7 @@ async def test_coordinator_uses_safe_interval(hass, stored_interval, expected_in
 
 
 def test_scan_interval_form_default_helper():
-    """Helper used by options flow keeps valid values and replaces invalid ones."""
+    """Old entries below MIN_SCAN_INTERVAL must not be offered back as the form default."""
     assert scan_interval_form_default(MIN_SCAN_INTERVAL) == MIN_SCAN_INTERVAL
     assert scan_interval_form_default(DEFAULT_SCAN_INTERVAL) == DEFAULT_SCAN_INTERVAL
     assert scan_interval_form_default(0) == DEFAULT_SCAN_INTERVAL

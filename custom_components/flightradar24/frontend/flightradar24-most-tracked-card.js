@@ -1,9 +1,4 @@
-/**
- * Flightradar24 Most Tracked Lovelace card.
- * Flight list for switch.flightradar24_most_tracked (`flights` attribute).
- * Same row layout as the Map and Tracking cards: number, route, aircraft.
- * This feed has no positions, so there is no map.
- */
+// The most-tracked feed has no positions, so this card has no map.
 const __fr24I18n = await import(
   `./flightradar24-i18n.js${new URL(import.meta.url).search}`
 );

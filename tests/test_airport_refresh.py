@@ -66,7 +66,6 @@ def coordinator(hass, clock):
 
 
 async def _refresh_most_and_airport(coordinator):
-    """Exercise most-tracked then airport like a normal poll pair."""
     await coordinator._update_most_tracked()
     await coordinator._update_airport()
 

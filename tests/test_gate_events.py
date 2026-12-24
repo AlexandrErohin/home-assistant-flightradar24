@@ -121,7 +121,6 @@ def feed_obj(flight_id: str, registration: str, **overrides) -> MagicMock:
 
 
 def run_cycles(processor, clock, count: int, step: float = 60) -> list[str]:
-    """Advance *count* empty-feed cycles of *step* seconds; return their events."""
     processor._client.get_flights.return_value = []
     events = []
     for _ in range(count):
@@ -132,7 +131,6 @@ def run_cycles(processor, clock, count: int, step: float = 60) -> list[str]:
 
 
 def _miss_until_arrived(processor: FlightProcessor, flight_id: str) -> None:
-    """Advance post-landing feed misses until arrived_gate may fire."""
     processor._client.get_flights.return_value = []
     for _ in range(ARRIVAL_FEED_MISS_THRESHOLD + 5):
         processor.update_flights_tracked()
@@ -140,8 +138,6 @@ def _miss_until_arrived(processor: FlightProcessor, flight_id: str) -> None:
             return
     raise AssertionError('arrived_gate did not fire within miss budget')
 
-
-# --- segment transitions ---------------------------------------------------
 
 def test_track_after_landing_starts_landed_without_landed_event():
     """Restart / track-after-landing: an airline arrival time means landed."""
@@ -210,8 +206,6 @@ def test_event_data_is_a_snapshot(clock):
     assert event.data['tracked_type'] == 'live'
     assert processor._tracked['f1']['tracked_type'] == 'schedule'
 
-
-# --- arrival after the flight vanished from the feed (#371, #276) ----------
 
 def ga_flight(**overrides) -> dict:
     """#371: N711KW lost on short final at 375 ft, no destination."""
@@ -392,8 +386,6 @@ def test_finished_id_flying_again_resumes_quietly():
     assert event_names(processor) == []
 
 
-# --- finished segments must not look like departures (#276 / #317) --------
-
 def test_post_arrival_live_flicker_does_not_repeat_gate_events():
     """SQ327-style: arrived, then same id briefly live again, then gone (#276)."""
     processor = make_processor()
@@ -549,8 +541,6 @@ def test_auto_cleanup_removes_arrived_flight():
     assert event_names(processor) == [EVENT_TRACKED_ARRIVED_GATE]
     assert 'f1' not in processor._tracked
 
-
-# --- identity: what the user asked to track (#317) -------------------------
 
 def test_flight_number_track_does_not_follow_airframe_to_next_sector():
     """SQ306 must not become SQ305 when the same REG turns around (#317)."""
@@ -760,8 +750,6 @@ def test_add_track_stores_query_and_state():
     assert entry['tracked_query'] == 'EI387'
     assert entry['segment_state'] == SEGMENT_SCHEDULED
 
-
-# --- restore of entries saved without the segment fields -------------------
 
 @pytest.mark.parametrize(('fields', 'state'), [
     ({'tracked_type': 'schedule'}, SEGMENT_SCHEDULED),

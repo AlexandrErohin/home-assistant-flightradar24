@@ -1,4 +1,4 @@
-"""Tests for when cached flight details are re-fetched."""
+"""Tracked ETA must expire even when the cached details still look complete."""
 
 from time import time
 from unittest.mock import MagicMock, patch
@@ -21,7 +21,6 @@ def make_processor() -> FlightProcessor:
 
 
 def complete_details(age_minutes: float) -> dict:
-    """Airline flight with every field the completeness check looks at."""
     return {
         'id': 'abc123',
         'flight_number': 'LY314',

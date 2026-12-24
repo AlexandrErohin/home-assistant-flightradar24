@@ -37,7 +37,7 @@ class FlightRadar24ScanEntity(
     RestoreEntity,
 ):
     _attr_has_entity_name = True
-    _attr_should_poll = False  # Отключаем опрос
+    _attr_should_poll = False
     entity_description: SwitchEntityDescription
 
     def __init__(
@@ -56,7 +56,6 @@ class FlightRadar24ScanEntity(
             entity_category=EntityCategory.CONFIG,
         )
 
-        # FIXED: Lock down the unique ID using the entry_id
         self._attr_unique_id = (
             f"{entry_id}_{DOMAIN}_{self.entity_description.key}"
         )
@@ -65,7 +64,6 @@ class FlightRadar24ScanEntity(
         )
 
     async def async_added_to_hass(self) -> None:
-        """Run when entity about to be added to hass."""
         await super().async_added_to_hass()
 
         if (state := await self.async_get_last_state()) is not None:
@@ -76,16 +74,13 @@ class FlightRadar24ScanEntity(
 
     @property
     def is_on(self) -> bool:
-        """Return true if switch is on."""
         return self.coordinator.scanning
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Turn the entity on."""
         self.coordinator.scanning = True
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn the entity off."""
         self.coordinator.scanning = False
         self._disable()
         self.async_write_ha_state()
@@ -128,7 +123,6 @@ class FlightRadar24AreaEntity(
         )
 
     async def async_added_to_hass(self) -> None:
-        """Run when entity about to be added to hass."""
         await super().async_added_to_hass()
 
         if (state := await self.async_get_last_state()) is not None:
@@ -139,16 +133,13 @@ class FlightRadar24AreaEntity(
 
     @property
     def is_on(self) -> bool:
-        """Return true if the area feed is polled."""
         return self.coordinator.fetch_area
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Turn the area feed on. The next poll fetches it."""
         self.coordinator.fetch_area = True
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn the area feed off and clear its sensors."""
         self.coordinator.fetch_area = False
         self._disable()
         self.async_write_ha_state()
@@ -164,9 +155,9 @@ class FlightRadar24MostTrackedEntity(
     RestoreEntity,
 ):
     _attr_has_entity_name = True
-    _attr_should_poll = False  # Отключаем опрос
+    _attr_should_poll = False
     entity_description: SwitchEntityDescription
-    # TELL THE RECORDER TO IGNORE THE MASSIVE FLIGHTS ARRAY
+    # The most-tracked list would dominate Recorder history.
     _unrecorded_attributes = frozenset({"flights"})
 
     def __init__(

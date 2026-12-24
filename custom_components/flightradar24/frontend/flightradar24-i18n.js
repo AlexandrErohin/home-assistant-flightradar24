@@ -1,10 +1,5 @@
-/**
- * Shared Lovelace card translations for Flightradar24.
- *
- * Strings live in translations/*.json under config_panel.card.* and are loaded
- * with hass.loadBackendTranslation("config_panel", "flightradar24"). English is
- * the sync fallback for the first paint and for setConfig before hass exists.
- */
+// Card strings live in translations/*.json because hass is missing during
+// setConfig and on the first paint, before loadBackendTranslation can run.
 
 const DOMAIN = "flightradar24";
 const CATEGORY = "config_panel";
@@ -123,11 +118,7 @@ function _substitute(template, vars) {
   );
 }
 
-/**
- * Translate a card string. Falls back to English when hass/localize is missing.
- * Pass vars into hass.localize so ICU placeholders (e.g. {code}) are filled;
- * calling localize without them fails formatting (HA returns a Translation error string).
- */
+// hass.localize must receive ICU vars; without them HA returns a Translation error string.
 export function t(hass, key, vars) {
   const fallback = CARD_STRINGS_EN[key] || key;
   if (hass?.localize) {
@@ -176,11 +167,6 @@ function _normalizeSquawk(code) {
   return padded === "0000" ? "" : padded;
 }
 
-/**
- * Label for a flight squawk. Emergency codes include the translated reason
- * and a longer explanation for the title tooltip.
- * Returns null when the flight has no squawk.
- */
 export function formatSquawk(hass, code) {
   const squawk = _normalizeSquawk(code);
   if (!squawk) {
@@ -203,10 +189,7 @@ export function formatSquawk(hass, code) {
   };
 }
 
-/**
- * Load config_panel translations for the current language once.
- * Resolves true when a (re)load finished so callers can re-render.
- */
+// Resolves true only after a load finishes, so callers know when to re-render.
 export function ensureCardTranslations(hass) {
   if (!hass?.loadBackendTranslation) {
     return Promise.resolve(false);
@@ -233,9 +216,7 @@ export function ensureCardTranslations(hass) {
   return pending;
 }
 
-/**
- * Format an integer with the user's Home Assistant number format.
- */
+// Follow the Home Assistant number format, not the browser locale.
 export function formatLocaleNumber(hass, value) {
   const number = Math.round(Number(value));
   if (!Number.isFinite(number)) {
@@ -266,9 +247,6 @@ export function formatLocaleNumber(hass, value) {
   }
 }
 
-/**
- * Keep customCards picker labels in the active language.
- */
 export function localizeCustomCard(type, nameKey, descriptionKey, hass) {
   if (!window.customCards || !hass) {
     return;

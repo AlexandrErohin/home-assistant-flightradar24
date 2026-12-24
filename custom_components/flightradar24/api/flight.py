@@ -31,8 +31,6 @@ import pycountry
 
 
 def is_helicopter(flight) -> bool:
-    """Check if a flight is a helicopter based on callsign, model or ICAO code."""
-
     def get_val(key):
         return str(
             flight.get(key, "")
@@ -266,7 +264,6 @@ class FlightProcessor:
         is_first_run = self._in_area is None
         self._in_area = self._in_area or {}
 
-        # Firstly, remove exited flights
         if not is_first_run:
             for key in set(self._in_area) - {f.id for f in flights}:
                 exited = self._in_area.pop(key)
@@ -278,7 +275,6 @@ class FlightProcessor:
             # An unknown altitude is not a reason to drop the flight from the area.
             if altitude is None or self._min_altitude <= altitude <= self._max_altitude:
                 is_new_flight = not is_first_run and obj.id not in self._in_area
-                # Secondly update existed flight or add a new flight with details
                 flight = self._update_flights_data(obj, self._in_area.get(obj.id, {}), FlightType.IN_AREA)
                 if flight:
                     self._in_area[flight['id']] = flight
@@ -311,7 +307,7 @@ class FlightProcessor:
 
     @staticmethod
     def _initial_state(flight: dict[str, Any]) -> str | None:
-        """Segment state of a flight first seen without its history."""
+        """No prior segment, so on_ground and arrival time are the only evidence."""
         ground = to_int(flight.get('on_ground'))
         if ground == 0:
             return SEGMENT_AIRBORNE
@@ -342,7 +338,6 @@ class FlightProcessor:
 
     @staticmethod
     def _identity_keys(*values: Any) -> set[str]:
-        """Uppercased flight number / callsign tokens for identity checks."""
         return {str(value).strip().upper() for value in values if value}
 
     @classmethod
@@ -397,7 +392,7 @@ class FlightProcessor:
             previous_type: str | None,
             previous_state: str | None,
     ) -> None:
-        """A new FR24 flight id for this entry: left_gate when it was waiting."""
+        """left_gate fires only when the previous segment was waiting, so a live id change is not a departure."""
         waiting = (previous_type in ('schedule', 'aircraft')
                    or previous_state in (SEGMENT_SCHEDULED,) + SEGMENT_FINISHED)
         if not waiting:
@@ -408,7 +403,6 @@ class FlightProcessor:
         self._fire_tracked(EVENT_TRACKED_LEFT_GATE, flight)
 
     def _observe_segment(self, flight: dict[str, Any], last_on_ground) -> None:
-        """Follow on_ground of the current segment: took_off / landed edges."""
         state = flight.get('segment_state')
         if state is None:
             flight['segment_state'] = self._initial_state(flight)
@@ -431,11 +425,7 @@ class FlightProcessor:
             arrived: bool,
             source: str = ARRIVAL_SOURCE_FR24,
     ) -> None:
-        """End the segment: landed (if missed) + arrived_gate, or silently.
-
-        *source* tells how the landing is known; once the segment is `landed`
-        FR24 has reported it.
-        """
+        """*source* records how the landing is known; a `landed` segment was already reported by FR24."""
         flight = dict(flight)
         for name in self._MISSING_KEYS + ('live_attempt',):
             flight.pop(name, None)
@@ -460,7 +450,7 @@ class FlightProcessor:
             return
 
         if flight.get('tracked_by') == 'aircraft_registration':
-            # fr24 search doesnt show schedule for aircraft registration - waiting live flight
+            # FR24 search has no schedule for a registration, so the next service is found only when it is live.
             stub = {
                 'id': flight_id,
                 'latitude': flight.get('latitude'),
@@ -511,7 +501,7 @@ class FlightProcessor:
 
     @staticmethod
     def _arrival_status(details: Any) -> tuple[bool, bool | None, Any]:
-        """(landed, live, time_real_arrival) from a raw FR24 details payload."""
+        """Landed when FR24 reports an arrival time, a landed status, or a trail ending at altitude 0."""
         if not isinstance(details, dict):
             return False, None, None
         live = get_value(details, ['status', 'live'])
@@ -526,7 +516,7 @@ class FlightProcessor:
         return landed, live if isinstance(live, bool) else None, real_arrival
 
     def _probe_arrival(self, flight: dict[str, Any], missing_for: float, now: float) -> str | None:
-        """Ask FR24 about a vanished flight by id: 'landed', 'arrived' or None."""
+        """'landed' while the details still say live, 'arrived' once they do not."""
         if missing_for < TRACKED_MISSING_PROBE_DELAY:
             return None
         probed_at = flight.get('missing_probe_at')
@@ -549,7 +539,6 @@ class FlightProcessor:
 
     @staticmethod
     def _stale_at(flight: dict[str, Any]) -> float:
-        """When a missing flight that FR24 never confirmed leaves `live`."""
         since = flight['missing_since']
         latest = since + TRACKED_STALE_MAX_SECONDS
         arrival = to_int(flight.get('time_estimated_arrival') or flight.get('time_scheduled_arrival'))
@@ -564,7 +553,6 @@ class FlightProcessor:
             flight_ids: set,
             now: float,
     ) -> None:
-        """Handle a tracked live flight that is not in the live feed this cycle."""
         if flight.get('live_attempt'):
             flight = dict(flight)
             del flight['live_attempt']
@@ -724,7 +712,7 @@ class FlightProcessor:
         return True
 
     def _refresh_tracked_by_search(self, key: str, seen_queries: set) -> None:
-        """Re-resolve an entry that is not live by what the user asked to track."""
+        """Search uses the original query so a registration match cannot replace the requested flight (#317)."""
         entry = self._tracked.get(key)
         if not entry:
             return
@@ -749,7 +737,6 @@ class FlightProcessor:
             found['completed_ids'] = completed
 
         if found.get('tracked_type') == 'schedule':
-            # Copy origin and destination airports info
             keys_to_copy = [
                 'airport_origin_name', 'airport_origin_code_iata', 'airport_origin_code_icao',
                 'airport_origin_country_name', 'airport_origin_country_code',
@@ -799,7 +786,6 @@ class FlightProcessor:
             if flight.get('aircraft_registration'):
                 reg_to_keys.setdefault(flight['aircraft_registration'], []).append(key)
 
-        # Firstly checking live flights
         if reg_to_keys:
             flights = self._client.get_flights(registration=','.join(reg_to_keys.keys()))
             self._raw_tracked_feed_count = len(flights)
@@ -814,14 +800,12 @@ class FlightProcessor:
                             key, entry, obj, reg_to_keys, flight_ids, seen_queries):
                         break
 
-        # Secondly checking flights that were live recently
         for keys in reg_to_keys.values():
             for key in list(keys):
                 flight = self._tracked.get(key)
                 if flight is not None:
                     self._on_tracked_live_missing(key, flight, flight_ids, now)
 
-        # Thirdly checking scheduled flights
         for key in list(flight_ids):
             self._refresh_tracked_by_search(key, seen_queries)
 
@@ -978,8 +962,7 @@ class FlightProcessor:
             )
             flight['on_ground'] = obj.on_ground
             flight['aircraft_category'] = "Helicopter" if is_helicopter(flight) else "Airplane"
-            # Prefer live history we already accumulated; otherwise seed from
-            # FR24 trail returned with the first details payload.
+            # Accumulated history is older than a fresh trail, so keep it across detail refreshes.
             seed = None
             if is_same_flight and previous.get('coordinates'):
                 seed = previous.get('coordinates')
@@ -990,7 +973,6 @@ class FlightProcessor:
                 obj.latitude,
                 obj.longitude,
             )
-            # Add information for additional tracked flights
             for key in self._TRACKED_META_KEYS:
                 if previous.get(key) is not None:
                     flight[key] = previous[key]
@@ -1005,11 +987,7 @@ class FlightProcessor:
         return flight
 
     def _coordinates_from_trail(self, trail: list | None) -> list[list[float]]:
-        """Build chronological [lat, lon] history from FR24 details trail.
-
-        FR24 returns `trail` newest-first (descending `ts`). Keep the newest
-        COORDINATES_MAX_POINTS points and reverse them to oldest -> newest.
-        """
+        """FR24 returns `trail` newest-first, so the newest points are sliced before reversing."""
         if not trail:
             return []
 
@@ -1031,7 +1009,6 @@ class FlightProcessor:
             latitude,
             longitude,
     ) -> list[list[float]]:
-        """Accumulate [lat, lon] history for the flight track."""
         coordinates = list(previous_coordinates) if previous_coordinates else []
         if latitude is None or longitude is None:
             return coordinates[-COORDINATES_MAX_POINTS:]
@@ -1054,10 +1031,9 @@ class FlightProcessor:
         if last is None or current is None or last == current:
             return
 
-        # (Type, position) -> event
         event_map = {
-            (FlightType.IN_AREA, 0): EVENT_AREA_TOOK_OFF,  # 0 = ground -> take off
-            (FlightType.IN_AREA, 1): EVENT_AREA_LANDED,  # 1 = Flying -> land
+            (FlightType.IN_AREA, 0): EVENT_AREA_TOOK_OFF,
+            (FlightType.IN_AREA, 1): EVENT_AREA_LANDED,
         }
 
         event_type = event_map.get((sensor_type, current))
@@ -1121,7 +1097,6 @@ class FlightProcessor:
             'time_estimated_departure': get_value(flight, ['time', 'estimated', 'departure']),
             'time_estimated_arrival': get_value(flight, ['time', 'estimated', 'arrival']),
             'details_updated_at': time(),
-            # Seed track from FR24 trail (newest-first in API payload).
             'coordinates': self._coordinates_from_trail(flight.get('trail')),
         }
 
