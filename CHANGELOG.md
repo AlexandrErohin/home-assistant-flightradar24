@@ -7,6 +7,9 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - Aircraft photo URLs with a doubled scheme (`https:https://...`) from FR24's side-view fallback are normalised, so cards, events and the device tracker picture load again ([#380](https://github.com/AlexandrErohin/home-assistant-flightradar24/pull/380))
+- Map card house marker sits on the configured latitude/longitude. The bounds midpoint drifted off that point because the feed rectangle is not centred on it ([#382](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/382))
+
+> **Important:** After updating the integration, **reload the Flightradar24 integration** (or restart Home Assistant), then **reload the page** (hard-refresh the browser or clear the frontend cache) so Lovelace loads the new `flightradar24-card.js`. Without a page reload the map card keeps the previous frontend bundle and the house marker will not sit on the configured point.
 
 ## [2.9.0] - 2026-12-16
 

@@ -369,7 +369,7 @@ template:
 ### <a id="flightradar24-card">Flightradar24 Map Card</a>
 Built-in Lovelace card with a map of your monitored area, aircraft markers (airplane or helicopter from `aircraft_category`), optional flight tracks, an optional monitored-area outline, an optional marker at the centre of the area, and a list of flights currently in the area. Basemap styles (OpenStreetMap, satellite, topographic) are selectable without an API key.
 
-> **Note:** This map card supports the **Current in area** sensor (`sensor.flightradar24_current_in_area`). It needs the `bounds` and `flights` attributes. For additional tracked flights use the [Flightradar24 Tracking Card](#flightradar24-tracking-card).
+> **Note:** This map card supports the **Current in area** sensor (`sensor.flightradar24_current_in_area`). It needs the `bounds`, `flights`, `latitude` and `longitude` attributes. For additional tracked flights use the [Flightradar24 Tracking Card](#flightradar24-tracking-card).
 
 The card is registered automatically when the integration is loaded — no manual Lovelace resource setup is required.
 

@@ -151,6 +151,8 @@ SENSOR_TYPES: tuple[FlightRadar24SensorEntityDescription, ...] = (
         attributes=lambda coord: {
             'flights': coord.flight.in_area_list,
             'bounds': coord.flight.bounds,
+            'latitude': coord.flight.latitude,
+            'longitude': coord.flight.longitude,
         },
     ),
     FlightRadar24SensorEntityDescription(

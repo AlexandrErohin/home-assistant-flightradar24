@@ -160,6 +160,14 @@ class FlightProcessor:
     def bounds(self) -> str:
         return self._bounds
 
+    @property
+    def latitude(self) -> float | None:
+        return self._point.latitude
+
+    @property
+    def longitude(self) -> float | None:
+        return self._point.longitude
+
     def update_client(self, client: FlightRadarClient) -> None:
         self._client = client
 

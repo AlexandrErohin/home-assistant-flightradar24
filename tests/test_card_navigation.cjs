@@ -442,6 +442,20 @@ test('area overlay visibility leaves the real center-marker sync independent', a
   assert.equal(f.calls.some(call => call[0] === 'remove' && call[1] === center), false);
 });
 
+test('area center marker uses configured coordinates instead of the bounds midpoint', async () => {
+  const f = fixture(true);
+  delete f.card._syncAreaCenterMarker;
+  f.card._config.show_area_center = true;
+  // Asymmetric rectangle: midpoint is 10.05, 20.05; configured point is elsewhere.
+  const parsed = { north: 10.2, south: 9.9, west: 19.9, east: 20.2, lat: 10.0039, lon: 19.999 };
+  assert.equal(JSON.stringify(f.card._parseBounds('10.2,9.9,19.9,20.2')), JSON.stringify({
+    north: 10.2, south: 9.9, west: 19.9, east: 20.2,
+  }));
+  await f.card._syncMap(parsed, []);
+  assert.equal(JSON.stringify(f.card._areaCenterMarker.position), JSON.stringify([10.0039, 19.999]));
+  assert.notEqual(JSON.stringify(f.card._areaCenterMarker.position), JSON.stringify([10.05, 20.05]));
+});
+
 test('unit defaults preserve existing displays and unsupported values fall back', () => {
   const { card } = fixture();
   card._renderShell = () => {};

@@ -471,8 +471,6 @@ class Flightradar24Card extends HTMLElement {
       south,
       west,
       east,
-      lat: (north + south) / 2,
-      lon: (west + east) / 2,
     };
   }
 
@@ -2148,25 +2146,32 @@ class Flightradar24Card extends HTMLElement {
   }
 
   /**
-   * Marker at the centre of the observed area - the latitude/longitude this
-   * device is configured with. Deliberately not zone.home: with several
-   * Flightradar24 devices watching different points, only the bounds centre
-   * is correct for the device this card is showing.
+   * Marker at the latitude/longitude this device is configured with.
+   * Deliberately not zone.home: with several Flightradar24 devices watching
+   * different points, only this device's configured point is correct.
+   * The bounds midpoint is not used: get_bounds_by_point builds an
+   * asymmetric lat/lon rectangle, so that midpoint drifts off the point (#382).
    */
   _syncAreaCenterMarker(L, map, parsed) {
     if (this._config.show_area_center === false) {
       this._removeAreaCenterMarker(map);
       return;
     }
-    const posKey = `${parsed.lat},${parsed.lon}`;
+    const lat = Number(parsed.lat);
+    const lon = Number(parsed.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      this._removeAreaCenterMarker(map);
+      return;
+    }
+    const posKey = `${lat},${lon}`;
     if (this._areaCenterMarker) {
       if (posKey !== this._areaCenterMarkerPos) {
-        this._areaCenterMarker.setLatLng([parsed.lat, parsed.lon]);
+        this._areaCenterMarker.setLatLng([lat, lon]);
         this._areaCenterMarkerPos = posKey;
       }
       return;
     }
-    this._areaCenterMarker = L.marker([parsed.lat, parsed.lon], {
+    this._areaCenterMarker = L.marker([lat, lon], {
       icon: this._areaCenterIcon(L),
       keyboard: false,
       // Above aircraft: a fixed reference point should stay findable inside
@@ -2362,8 +2367,10 @@ class Flightradar24Card extends HTMLElement {
     }
     map.invalidateSize();
     const zoom = this._configuredZoom();
-    if (zoom != null) {
-      map.setView([parsed.lat, parsed.lon], zoom, { animate });
+    const lat = Number(parsed.lat);
+    const lon = Number(parsed.lon);
+    if (zoom != null && Number.isFinite(lat) && Number.isFinite(lon)) {
+      map.setView([lat, lon], zoom, { animate });
       return;
     }
     map.fitBounds(areaBounds, { padding: [0, 0], animate });
@@ -2490,8 +2497,11 @@ class Flightradar24Card extends HTMLElement {
         if (mapWrap) {
           const latSpan = Math.max(Math.abs(parsed.north - parsed.south), 1e-6);
           const lonSpan = Math.max(Math.abs(parsed.east - parsed.west), 1e-6);
-          const widthFactor = lonSpan * Math.cos((parsed.lat * Math.PI) / 180);
-          mapWrap.style.aspectRatio = `${widthFactor} / ${latSpan}`;
+          const lat = Number(parsed.lat);
+          if (Number.isFinite(lat)) {
+            const widthFactor = lonSpan * Math.cos((lat * Math.PI) / 180);
+            mapWrap.style.aspectRatio = `${widthFactor} / ${latSpan}`;
+          }
         }
 
         this._areaBounds = areaBounds;
@@ -2721,6 +2731,12 @@ class Flightradar24Card extends HTMLElement {
 
     const bounds = state.attributes.bounds;
     const parsed = this._parseBounds(bounds);
+    if (parsed) {
+      // House marker and a fixed zoom sit on the configured point. The bounds
+      // rectangle is not centred on that point, so its midpoint is unused (#382).
+      parsed.lat = Number(state.attributes.latitude);
+      parsed.lon = Number(state.attributes.longitude);
+    }
     const flights = Array.isArray(state.attributes.flights)
       ? state.attributes.flights
       : [];
