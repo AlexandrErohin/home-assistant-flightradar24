@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [UNRELEASED]
+
+### Fixed
+
+- Aircraft photo URLs with a doubled scheme (`https:https://...`) from FR24's side-view fallback are normalised, so cards, events and the device tracker picture load again ([#380](https://github.com/AlexandrErohin/home-assistant-flightradar24/pull/380))
+
 ## [2.9.0] - 2026-12-16
 
 ### Added
