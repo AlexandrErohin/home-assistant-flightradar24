@@ -131,11 +131,12 @@ You may edit configuration data like:
 1. Latitude and longitude of your point
 2. Radius of your zone
 3. Scan interval for updates in seconds
-4. The minimum and maximum altitudes in feet between which the aircraft will be tracked
-5. Enable/Disable [device_tracker for flights](#device-tracker)
-6. Optional: Username and password if you have FlightRadar24 subscription
-7. Enable/Disable auto-cleanup of landed tracked flights. That automatically removes flights from the "Additional tracked" list once they arrive at the gate
-8. Map Tracker Naming Style.
+4. Airport refresh interval in seconds (90-900, default 90). This is how often airport arrivals, departures, delay statistics and weather are refreshed
+5. The minimum and maximum altitudes in feet between which the aircraft will be tracked
+6. Enable/Disable [device_tracker for flights](#device-tracker)
+7. Optional: Username and password if you have FlightRadar24 subscription
+8. Enable/Disable auto-cleanup of landed tracked flights. That automatically removes flights from the "Additional tracked" list once they arrive at the gate
+9. Map Tracker Naming Style.
  - Callsign Only (e.g., KLM1412) - Default
  - Callsign + Route (e.g., KLM1412 (CDG - AMS))
  - Registration + Route (e.g., PH-BXE (CDG - AMS))
@@ -159,6 +160,7 @@ You can configure:
 | Radius | Flight detection radius |
 | Coordinates | Monitoring location |
 | Scan interval | Update frequency |
+| Airport refresh interval | How often airport boards, delay statistics and weather are refreshed (90-900 seconds, default 90) |
 | Altitude filters | Minimum & maximum altitude |
 | Device tracker | Enable aircraft tracking entity |
 | FR24 credentials | Optional premium login |
@@ -223,7 +225,7 @@ Sensors (Current in area, Entered area, Exited area, Additional tracked) shows h
 
 Sensors Airport arrivals and Airport departures have attribute `flights` with list of the next 50 [airport flights](#airport-flight)
 
-Airport weather sensors come from the same FR24 airport details response (no extra API calls). They include `metar` and `observation_time` attributes when FR24 publishes them. Units for temperature, visibility, and wind speed are set under **Configure** on the integration.
+Airport weather sensors come from the same FR24 airport details response (no extra API calls). They include `metar` and `observation_time` attributes when FR24 publishes them. Units for temperature, visibility, and wind speed, and the airport refresh interval, are set under **Configure** on the integration.
 
 ### Switches
 | Other tracking | Description |

@@ -4,6 +4,14 @@ import json
 DEFAULT_NAME = "FlightRadar24"
 DEFAULT_SCAN_INTERVAL = 20
 MIN_SCAN_INTERVAL = 10
+# Airport stats and schedule change slowly, and airport.json is the slowest
+# endpoint, so details are not refetched on every area poll.
+# 90 s is the previous fixed interval (#347). Going below it would only add
+# load; 900 s is enough for a board glanced at a few times a day (#383).
+DEFAULT_AIRPORT_REFRESH_INTERVAL = 90
+MIN_AIRPORT_REFRESH_INTERVAL = 90
+MAX_AIRPORT_REFRESH_INTERVAL = 900
+AIRPORT_REFRESH_INTERVAL = DEFAULT_AIRPORT_REFRESH_INTERVAL
 DOMAIN = "flightradar24"
 
 
@@ -12,6 +20,17 @@ def scan_interval_form_default(value) -> int:
     if isinstance(value, int) and not isinstance(value, bool) and value >= MIN_SCAN_INTERVAL:
         return value
     return DEFAULT_SCAN_INTERVAL
+
+
+def airport_refresh_interval_form_default(value) -> int:
+    """Missing or out-of-range values must not be offered back as the form default."""
+    if (
+        isinstance(value, int)
+        and not isinstance(value, bool)
+        and MIN_AIRPORT_REFRESH_INTERVAL <= value <= MAX_AIRPORT_REFRESH_INTERVAL
+    ):
+        return value
+    return DEFAULT_AIRPORT_REFRESH_INTERVAL
 
 
 URL = 'https://www.flightradar24.com/'
@@ -38,6 +57,7 @@ JSMODULES = [
     },
 ]
 
+CONF_AIRPORT_REFRESH_INTERVAL = "airport_refresh_interval"
 CONF_MIN_ALTITUDE = "min_altitude"
 CONF_MAX_ALTITUDE = "max_altitude"
 CONF_ENABLE_TRACKER = "enable_tracker"
@@ -135,10 +155,6 @@ RATE_LIMIT_MAX_COOLDOWN = 900
 # so it is not retried inside the same call. It pauses its endpoint for
 # FAILURE_COOLDOWN and the next poll after that tries again (#347).
 CURL_TIMEOUT_CODE = 28
-
-# Airport stats and schedule change slowly, and airport.json is the slowest
-# endpoint, so details are not refetched on every area poll.
-AIRPORT_REFRESH_INTERVAL = 90
 
 # Capped so sensor attributes stay bounded.
 COORDINATES_MAX_POINTS = 50

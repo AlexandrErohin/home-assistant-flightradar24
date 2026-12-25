@@ -30,6 +30,7 @@
           "latitude": "Leveysaste",
           "longitude": "Pituusaste",
           "scan_interval": "Päivitysväli sekunteina",
+          "airport_refresh_interval": "Lentoaseman päivitysväli sekunteina",
           "min_altitude": "Minimikorkeus jalkoina",
           "max_altitude": "Maksimikorkeus jalkoina",
           "enable_tracker": "Ota device_tracker käyttöön lisäseurannalle",
@@ -44,6 +45,7 @@
         "data_description": {
           "radius": "Seurattavan alueen säde metreissä, ei kilometreissä. Esimerkiksi anna 25000 25 km:n säteelle.",
           "scan_interval": "Kuinka usein Flightradar24:ää kysytään. Lyhyet välit lisäävät todennäköisyyttä, että pyyntöjäsi rajoitetaan.",
+          "airport_refresh_interval": "Kuinka usein lentoaseman saapumiset, lähdöt, viivästystilastot ja sää päivitetään. Käytä 90-900 sekuntia. Pidempi väli vähentää Flightradar24-pyyntöjä ja avointen kojelautojen päivityksiä.",
           "min_altitude": "Tämän korkeuden alapuolella olevat lentokoneet ohitetaan. Arvon nostaminen vähentää Flightradar24-pyyntöjen määrää.",
           "temperature_unit": "Yksikkö lämpötila- ja kastepisteantureille.",
           "distance_unit": "Yksikkö näkyvyysanturille.",

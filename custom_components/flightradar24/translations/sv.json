@@ -30,6 +30,7 @@
           "latitude": "Latitud",
           "longitude": "Longitud",
           "scan_interval": "Uppdateringsintervall i sekunder",
+          "airport_refresh_interval": "Uppdateringsintervall för flygplatsen i sekunder",
           "min_altitude": "Minsta höjd i fot",
           "max_altitude": "Högsta höjd i fot",
           "enable_tracker": "Aktivera device_tracker för extra flygspårning",
@@ -44,6 +45,7 @@
         "data_description": {
           "radius": "Radien för det övervakade området i meter, inte kilometer. Ange till exempel 25000 för en radie på 25 km.",
           "scan_interval": "Hur ofta Flightradar24 frågas. Korta intervall ökar sannolikheten att dina förfrågningar begränsas.",
+          "airport_refresh_interval": "Hur ofta flygplatsens ankomster, avgångar, förseningsstatistik och väder uppdateras. Använd 90-900 sekunder. Ett längre intervall ger färre förfrågningar till Flightradar24 och färre uppdateringar på öppna instrumentpaneler.",
           "min_altitude": "Flygplan under denna höjd ignoreras. Att höja värdet minskar antalet förfrågningar till Flightradar24.",
           "temperature_unit": "Enhet för temperatur- och daggpunktssensorer.",
           "distance_unit": "Enhet för siktsensorn.",

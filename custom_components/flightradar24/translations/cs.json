@@ -30,6 +30,7 @@
           "latitude": "Zeměpisná šířka",
           "longitude": "Zeměpisná délka",
           "scan_interval": "Interval aktualizace v sekundách",
+          "airport_refresh_interval": "Interval aktualizace letiště v sekundách",
           "min_altitude": "Minimální výška ve stopách",
           "max_altitude": "Maximální výška ve stopách",
           "enable_tracker": "Povolit device_tracker pro další sledované lety",
@@ -44,6 +45,7 @@
         "data_description": {
           "radius": "Poloměr sledované oblasti v metrech, nikoli v kilometrech. Například zadejte 25000 pro poloměr 25 km.",
           "scan_interval": "Jak často se dotazuje Flightradar24. Krátké intervaly zvyšují pravděpodobnost omezení vašich požadavků.",
+          "airport_refresh_interval": "Jak často se aktualizují přílety, odlety, statistiky zpoždění a počasí letiště. Povoleno je 90-900 sekund. Delší interval znamená méně požadavků na Flightradar24 a méně aktualizací na otevřených nástěnkách.",
           "min_altitude": "Letadla pod touto výškou jsou ignorována. Zvýšení hodnoty snižuje počet požadavků na Flightradar24.",
           "temperature_unit": "Jednotka pro senzory teploty a rosného bodu.",
           "distance_unit": "Jednotka pro senzor dohlednosti.",

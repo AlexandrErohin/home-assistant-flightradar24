@@ -30,6 +30,7 @@
           "latitude": "纬度",
           "longitude": "经度",
           "scan_interval": "更新间隔 (秒)",
+          "airport_refresh_interval": "机场更新间隔 (秒)",
           "min_altitude": "最小高度 (英尺)",
           "max_altitude": "最大高度 (英尺)",
           "enable_tracker": "为额外追踪的航班启用 device_tracker",
@@ -44,6 +45,7 @@
         "data_description": {
           "radius": "监控区域的半径以米为单位，不是公里。例如，25 公里半径请输入 25000。",
           "scan_interval": "查询 Flightradar24 的频率。间隔过短更容易导致请求被限流。",
+          "airport_refresh_interval": "机场到达、出发、延误统计和天气的刷新频率。请使用 90-900 秒。间隔越长，对 Flightradar24 的请求和已打开仪表盘的更新就越少。",
           "min_altitude": "低于此高度的飞机将被忽略。提高该值可减少对 Flightradar24 的请求次数。",
           "temperature_unit": "机场温度和露点传感器使用的单位。",
           "distance_unit": "机场能见度传感器使用的单位。",

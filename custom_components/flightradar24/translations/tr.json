@@ -30,6 +30,7 @@
           "latitude": "Enlem",
           "longitude": "Boylam",
           "scan_interval": "Saniye cinsinden güncelleme aralığı",
+          "airport_refresh_interval": "Saniye cinsinden havalimanı güncelleme aralığı",
           "min_altitude": "Ayak cinsinden minimum irtifa",
           "max_altitude": "Ayak cinsinden maksimum irtifa",
           "enable_tracker": "Ek izleme uçuşları için device_tracker'ı etkinleştir",
@@ -44,6 +45,7 @@
         "data_description": {
           "radius": "İzlenen alanın yarıçapı, kilometre değil metre cinsindendir. Örneğin 25 km yarıçap için 25000 girin.",
           "scan_interval": "Flightradar24'ün ne sıklıkla sorgulanacağı. Kısa aralıklar isteklerinizin kısıtlanma olasılığını artırır.",
+          "airport_refresh_interval": "Havalimanı varışları, kalkışları, gecikme istatistikleri ve hava durumunun ne sıklıkla güncelleneceği. 90-900 saniye kullanın. Daha uzun aralık Flightradar24 isteklerini ve açık panolardaki güncellemeleri azaltır.",
           "min_altitude": "Bu irtifanın altındaki uçaklar yok sayılır. Değeri yükseltmek Flightradar24'e yapılan istek sayısını azaltır.",
           "temperature_unit": "Sıcaklık ve çiy noktası sensörleri için birim.",
           "distance_unit": "Görüş mesafesi sensörü için birim.",

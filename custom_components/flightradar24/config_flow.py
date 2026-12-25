@@ -13,6 +13,10 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
     scan_interval_form_default,
+    airport_refresh_interval_form_default,
+    CONF_AIRPORT_REFRESH_INTERVAL,
+    MIN_AIRPORT_REFRESH_INTERVAL,
+    MAX_AIRPORT_REFRESH_INTERVAL,
     CONF_MIN_ALTITUDE,
     CONF_MAX_ALTITUDE,
     CONF_ENABLE_TRACKER,
@@ -137,6 +141,15 @@ class FlightRadarOptionsFlow(OptionsFlowWithConfigEntry):
                 CONF_SCAN_INTERVAL,
                 default=scan_interval_form_default(data.get(CONF_SCAN_INTERVAL)),
             ): vol.All(int, vol.Range(min=MIN_SCAN_INTERVAL)),
+            vol.Required(
+                CONF_AIRPORT_REFRESH_INTERVAL,
+                default=airport_refresh_interval_form_default(
+                    data.get(CONF_AIRPORT_REFRESH_INTERVAL)
+                ),
+            ): vol.All(
+                int,
+                vol.Range(min=MIN_AIRPORT_REFRESH_INTERVAL, max=MAX_AIRPORT_REFRESH_INTERVAL),
+            ),
             vol.Optional(CONF_MIN_ALTITUDE,
                          description={"suggested_value": data.get(CONF_MIN_ALTITUDE, MIN_ALTITUDE)}): int,
             vol.Optional(CONF_MAX_ALTITUDE,

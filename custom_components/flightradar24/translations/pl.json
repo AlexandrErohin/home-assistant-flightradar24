@@ -30,6 +30,7 @@
           "latitude": "Szerokość geograficzna",
           "longitude": "Długość geograficzna",
           "scan_interval": "Interwał aktualizacji w sekundach",
+          "airport_refresh_interval": "Interwał aktualizacji lotniska w sekundach",
           "min_altitude": "Minimalna wysokość w stopach",
           "max_altitude": "Maksymalna wysokość w stopach",
           "enable_tracker": "Włącz device_tracker dla dodatkowych śledzonych lotów",
@@ -44,6 +45,7 @@
         "data_description": {
           "radius": "Promień monitorowanego obszaru w metrach, a nie w kilometrach. Na przykład wpisz 25000 dla promienia 25 km.",
           "scan_interval": "Jak często odpytywany jest Flightradar24. Krótkie interwały zwiększają prawdopodobieństwo ograniczenia żądań.",
+          "airport_refresh_interval": "Jak często odświeżane są przyloty, odloty, statystyki opóźnień i pogoda lotniska. Dozwolone 90-900 sekund. Dłuższy interwał oznacza mniej żądań do Flightradar24 i mniej aktualizacji na otwartych pulpitach.",
           "min_altitude": "Samoloty poniżej tej wysokości są ignorowane. Podniesienie wartości zmniejsza liczbę żądań do Flightradar24.",
           "temperature_unit": "Jednostka dla czujników temperatury i punktu rosy.",
           "distance_unit": "Jednostka dla czujnika widzialności.",

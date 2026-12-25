@@ -13,13 +13,16 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
+    DEFAULT_AIRPORT_REFRESH_INTERVAL,
+    MIN_AIRPORT_REFRESH_INTERVAL,
+    MAX_AIRPORT_REFRESH_INTERVAL,
+    airport_refresh_interval_form_default,
     CANARY_BOUNDS,
     SESSION_GUARD_EMPTY_SECONDS,
     SESSION_GUARD_CHECK_THROTTLE,
     SESSION_SETUP_MAX_TRIES,
     SESSION_RENEW_RETRY_DELAY,
     HTTP_TOO_MANY_REQUESTS,
-    AIRPORT_REFRESH_INTERVAL,
 )
 from .api.client import FlightRadarClient, EndpointCooldown, endpoint_in_cooldown
 from .api.helper import http_status
@@ -59,6 +62,7 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
             session_verified: bool = True,
             auto_cleanup: bool = False,
             config_entry: ConfigEntry | None = None,
+            airport_refresh_interval: int = DEFAULT_AIRPORT_REFRESH_INTERVAL,
     ) -> None:
         self.unique_id = unique_id
         self.event_manager = EventManager()
@@ -101,6 +105,17 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
                 update_interval, MIN_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL,
             )
             update_interval = DEFAULT_SCAN_INTERVAL
+
+        safe_airport_interval = airport_refresh_interval_form_default(airport_refresh_interval)
+        if safe_airport_interval != airport_refresh_interval:
+            logger.warning(
+                "FlightRadar24: airport refresh interval %s must be between %s and %s; using %s seconds",
+                airport_refresh_interval,
+                MIN_AIRPORT_REFRESH_INTERVAL,
+                MAX_AIRPORT_REFRESH_INTERVAL,
+                DEFAULT_AIRPORT_REFRESH_INTERVAL,
+            )
+        self.airport_refresh_interval = safe_airport_interval
 
         super().__init__(
             hass,
@@ -226,7 +241,7 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
     def _airport_due(self) -> bool:
         if self._airport_last_refresh is None:
             return True
-        return monotonic() - self._airport_last_refresh >= AIRPORT_REFRESH_INTERVAL
+        return monotonic() - self._airport_last_refresh >= self.airport_refresh_interval
 
     def _schedule_airport_refresh(self) -> None:
         """Start a background airport refresh when due (#347).
@@ -260,8 +275,8 @@ class FlightRadar24Coordinator(DataUpdateCoordinator[int]):
         """Perform one airport details request (#347).
 
         The attempt time is stored before the request, so a slow or failing
-        airport endpoint is asked again after AIRPORT_REFRESH_INTERVAL and not
-        on every poll. The last good stats and schedule stay until then.
+        airport endpoint is asked again after the configured refresh interval
+        and not on every poll. The last good stats and schedule stay until then.
         """
         self._airport_last_refresh = monotonic()
         await self.hass.async_add_executor_job(self.airport.update_airport_info)

@@ -2,7 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
-## [UNRELEASED]
+## [2.10.0] - 2026-12-25
+
+### Added
+
+- Configurable airport refresh interval (90-900 s, default 90) in the integration options, so airport boards, delay statistics and weather can update less often ([#383](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/383))
 
 ### Fixed
 

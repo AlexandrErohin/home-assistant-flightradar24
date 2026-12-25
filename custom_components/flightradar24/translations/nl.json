@@ -30,6 +30,7 @@
           "latitude": "Breedtegraad",
           "longitude": "Lengtegraad",
           "scan_interval": "Update-interval in seconden",
+          "airport_refresh_interval": "Verversingsinterval van de luchthaven in seconden",
           "min_altitude": "Minimumhoogte in voet",
           "max_altitude": "Maximumhoogte in voet",
           "enable_tracker": "Device_tracker inschakelen voor extra trackingvluchten",
@@ -44,6 +45,7 @@
         "data_description": {
           "radius": "Straal van het bewaakte gebied in meters, niet in kilometers. Voer bijvoorbeeld 25000 in voor een straal van 25 km.",
           "scan_interval": "Hoe vaak Flightradar24 wordt bevraagd. Korte intervallen vergroten de kans dat je verzoeken worden beperkt.",
+          "airport_refresh_interval": "Hoe vaak aankomsten, vertrekken, vertragingsstatistieken en weer van de luchthaven worden bijgewerkt. Gebruik 90-900 seconden. Een langer interval betekent minder verzoeken aan Flightradar24 en minder updates op open dashboards.",
           "min_altitude": "Vliegtuigen onder deze hoogte worden genegeerd. Verhogen vermindert het aantal verzoeken aan Flightradar24.",
           "temperature_unit": "Eenheid voor temperatuur- en dauwpuntsensoren.",
           "distance_unit": "Eenheid voor de zichtsensor.",

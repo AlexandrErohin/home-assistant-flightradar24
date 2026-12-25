@@ -31,8 +31,13 @@ from .const import (
     MAX_ALTITUDE,
     CONF_AUTO_CLEANUP,
     CONF_AUTO_CLEANUP_DEFAULT,
+    CONF_AIRPORT_REFRESH_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
+    DEFAULT_AIRPORT_REFRESH_INTERVAL,
+    MIN_AIRPORT_REFRESH_INTERVAL,
+    MAX_AIRPORT_REFRESH_INTERVAL,
+    airport_refresh_interval_form_default,
 )
 from FlightRadarAPI import FlightRadar24API, Entity
 from asyncio import sleep as async_sleep
@@ -178,6 +183,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             entry, data={**entry.data, CONF_SCAN_INTERVAL: scan_interval}
         )
 
+    # Entries created before the option existed have no key; they keep the
+    # previous 90 s interval. A stored value outside the options Range is
+    # rewritten once so coordinator recovery does not warn on every reload.
+    stored_airport_interval = entry.data.get(CONF_AIRPORT_REFRESH_INTERVAL)
+    airport_refresh_interval = airport_refresh_interval_form_default(stored_airport_interval)
+    if (
+        CONF_AIRPORT_REFRESH_INTERVAL in entry.data
+        and stored_airport_interval != airport_refresh_interval
+    ):
+        _LOGGER.warning(
+            "FlightRadar24: airport refresh interval %s must be between %s and %s; storing %s seconds",
+            stored_airport_interval,
+            MIN_AIRPORT_REFRESH_INTERVAL,
+            MAX_AIRPORT_REFRESH_INTERVAL,
+            DEFAULT_AIRPORT_REFRESH_INTERVAL,
+        )
+        hass.config_entries.async_update_entry(
+            entry,
+            data={**entry.data, CONF_AIRPORT_REFRESH_INTERVAL: airport_refresh_interval},
+        )
+
     coordinator = FlightRadar24Coordinator(
         hass,
         bounds,
@@ -191,6 +217,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         session_verified,
         entry.data.get(CONF_AUTO_CLEANUP, CONF_AUTO_CLEANUP_DEFAULT),
         entry,
+        airport_refresh_interval,
     )
 
     coordinator.enable_tracker = entry.data.get(CONF_ENABLE_TRACKER, CONF_ENABLE_TRACKER_DEFAULT)

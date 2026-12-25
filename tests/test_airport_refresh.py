@@ -15,8 +15,12 @@ from custom_components.flightradar24.api.helper import is_timeout
 from custom_components.flightradar24.const import (
     AIRPORT_REFRESH_INTERVAL,
     CURL_TIMEOUT_CODE,
+    DEFAULT_AIRPORT_REFRESH_INTERVAL,
     FAILURE_COOLDOWN,
+    MAX_AIRPORT_REFRESH_INTERVAL,
+    MIN_AIRPORT_REFRESH_INTERVAL,
     REQUEST_ATTEMPTS,
+    airport_refresh_interval_form_default,
 )
 from custom_components.flightradar24.coordinator import FlightRadar24Coordinator
 
@@ -112,6 +116,82 @@ async def test_setting_the_airport_refreshes_it_at_once(coordinator, clock):
     clock.now += 20
     await _refresh_most_and_airport(coordinator)
     assert coordinator.airport.update_airport_info.call_count == 1
+
+
+def _coordinator_with_interval(hass, interval):
+    coordinator = FlightRadar24Coordinator(
+        hass=hass,
+        bounds='1,-1,-1,1',
+        client=MagicMock(),
+        update_interval=10,
+        logger=MagicMock(),
+        unique_id='test_airport_refresh_interval',
+        min_altitude=-1,
+        max_altitude=100000,
+        point=Entity(0, 0),
+        airport_refresh_interval=interval,
+    )
+    coordinator.config_entry = MagicMock(title='FlightRadar24')
+    coordinator._first_poll = False
+    coordinator.flight = MagicMock()
+    coordinator.airport = MagicMock()
+    return coordinator
+
+
+@pytest.mark.asyncio
+async def test_custom_airport_refresh_interval_is_honoured(hass, clock):
+    coordinator = _coordinator_with_interval(hass, 300)
+    await _refresh_most_and_airport(coordinator)
+    clock.now += AIRPORT_REFRESH_INTERVAL
+    await _refresh_most_and_airport(coordinator)
+    assert coordinator.airport.update_airport_info.call_count == 1
+
+    clock.now += 300 - AIRPORT_REFRESH_INTERVAL
+    await _refresh_most_and_airport(coordinator)
+    assert coordinator.airport.update_airport_info.call_count == 2
+
+
+@pytest.mark.asyncio
+async def test_setting_the_airport_refreshes_it_at_once_with_a_long_interval(hass, clock):
+    coordinator = _coordinator_with_interval(hass, MAX_AIRPORT_REFRESH_INTERVAL)
+    await _refresh_most_and_airport(coordinator)
+    clock.now += 5
+
+    await coordinator.update_airport_track('LJU')
+    coordinator.airport.set_track.assert_called_once_with('LJU')
+
+    clock.now += 20
+    await _refresh_most_and_airport(coordinator)
+    assert coordinator.airport.update_airport_info.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "stored_interval",
+    [None, 0, 89, 901, -1, True, 90.0],
+)
+def test_invalid_airport_refresh_interval_falls_back_to_default(hass, stored_interval):
+    coordinator = _coordinator_with_interval(hass, stored_interval)
+    assert coordinator.airport_refresh_interval == DEFAULT_AIRPORT_REFRESH_INTERVAL
+
+
+def test_airport_refresh_interval_form_default_helper():
+    assert (
+        airport_refresh_interval_form_default(MIN_AIRPORT_REFRESH_INTERVAL)
+        == MIN_AIRPORT_REFRESH_INTERVAL
+    )
+    assert (
+        airport_refresh_interval_form_default(DEFAULT_AIRPORT_REFRESH_INTERVAL)
+        == DEFAULT_AIRPORT_REFRESH_INTERVAL
+    )
+    assert (
+        airport_refresh_interval_form_default(MAX_AIRPORT_REFRESH_INTERVAL)
+        == MAX_AIRPORT_REFRESH_INTERVAL
+    )
+    assert airport_refresh_interval_form_default(300) == 300
+    assert airport_refresh_interval_form_default(89) == DEFAULT_AIRPORT_REFRESH_INTERVAL
+    assert airport_refresh_interval_form_default(901) == DEFAULT_AIRPORT_REFRESH_INTERVAL
+    assert airport_refresh_interval_form_default(None) == DEFAULT_AIRPORT_REFRESH_INTERVAL
+    assert airport_refresh_interval_form_default(True) == DEFAULT_AIRPORT_REFRESH_INTERVAL
 
 
 @pytest.mark.asyncio
