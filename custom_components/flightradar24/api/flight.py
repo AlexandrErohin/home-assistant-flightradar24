@@ -17,6 +17,7 @@ from ..const import (
     EVENT_MOST_TRACKED_NEW,
     EVENT_TRACKED_ARRIVED_GATE,
     EVENT_TRACKED_LEFT_GATE,
+    EVENT_TRACKED_CANCELLED,
     COORDINATES_MAX_POINTS,
     ARRIVAL_FEED_MISS_THRESHOLD,
     TAXI_ARRIVAL_MAX_SPEED,
@@ -103,9 +104,10 @@ SEGMENT_DEPARTED = 'departed'
 SEGMENT_AIRBORNE = 'airborne'
 SEGMENT_LANDED = 'landed'
 SEGMENT_ARRIVED = 'arrived'
+SEGMENT_CANCELLED = 'cancelled'
 SEGMENT_LOST = 'lost'
 SEGMENT_IN_PROGRESS = (SEGMENT_DEPARTED, SEGMENT_AIRBORNE, SEGMENT_LANDED)
-SEGMENT_FINISHED = (SEGMENT_ARRIVED, SEGMENT_LOST)
+SEGMENT_FINISHED = (SEGMENT_ARRIVED, SEGMENT_CANCELLED, SEGMENT_LOST)
 
 # arrival_source of landed / arrived_gate events: FR24 reported the landing
 # (live feed or details by id), or it follows from the airframe flying on.
@@ -298,6 +300,51 @@ class FlightProcessor:
     def _fire_tracked(self, event: str, flight: dict[str, Any], **extra: Any) -> None:
         # Events are fired after the cycle; the entry keeps changing until then.
         self._event_manager.add_event(event, {**flight, **extra})
+
+    @staticmethod
+    def _status_fields(source: Any) -> dict[str, Any]:
+        """Normalize the FR24 status block shared by details and search rows."""
+        if not isinstance(source, dict):
+            return {}
+        status = source.get('status')
+        fields: dict[str, Any] = {}
+        if isinstance(status, dict):
+            fields['status'] = (get_value(status, ['generic', 'status', 'text'])
+                                or status.get('text'))
+            fields['status_text'] = status.get('text')
+            fields['status_type'] = (get_value(status, ['generic', 'status', 'type'])
+                                     or status.get('type'))
+            fields['status_icon'] = status.get('icon')
+        elif isinstance(status, str):
+            fields['status'] = status
+        for key in ('status_text', 'status_type', 'status_icon'):
+            if source.get(key) is not None:
+                fields[key] = source[key]
+        return {key: value for key, value in fields.items() if value is not None}
+
+    @classmethod
+    def _is_cancelled(cls, flight: dict[str, Any]) -> bool:
+        normalized = cls._status_fields(flight)
+        values = [
+            normalized.get('status'),
+            normalized.get('status_text'),
+            normalized.get('status_type'),
+            normalized.get('status_icon'),
+            flight.get('status_text'),
+            flight.get('status_type'),
+            flight.get('status_icon'),
+        ]
+        return any(isinstance(value, str) and 'cancel' in value.lower() for value in values)
+
+    def _mark_cancelled(self, flight: dict[str, Any]) -> None:
+        for name in self._MISSING_KEYS + ('live_attempt',):
+            flight.pop(name, None)
+        flight['segment_state'] = SEGMENT_CANCELLED
+        flight_id = flight.get('id')
+        if flight_id:
+            completed = [i for i in flight.get('completed_ids') or [] if i != flight_id]
+            flight['completed_ids'] = (completed + [flight_id])[-TRACKED_COMPLETED_IDS_MAX:]
+        self._fire_tracked(EVENT_TRACKED_CANCELLED, flight)
 
     @staticmethod
     def _flight_stub(flight_id: str, latitude=None, longitude=None) -> Flight:
@@ -541,6 +588,8 @@ class FlightProcessor:
         landed, live, real_arrival = self._arrival_status(details)
         if real_arrival is not None:
             flight['time_real_arrival'] = real_arrival
+        if self._is_cancelled(self._status_fields(details)):
+            return 'cancelled'
         if not landed:
             return None
         return 'landed' if live else 'arrived'
@@ -582,10 +631,19 @@ class FlightProcessor:
 
         # Still airborne when last seen: a coverage gap (Bay of Bengal, #315)
         # or a landing below coverage (#371). Only evidence ends the segment.
+        if state == SEGMENT_CANCELLED:
+            flight_ids.discard(key)
+            return
+
         if state == SEGMENT_AIRBORNE:
             probe = None
             if flight.get('time_real_arrival') is None:
                 probe = self._probe_arrival(flight, missing_for, now)
+            if probe == 'cancelled':
+                self._mark_cancelled(flight)
+                self._tracked[key] = flight
+                flight_ids.discard(key)
+                return
             if probe == 'arrived':
                 self._finish_segment(key, flight, flight_ids, arrived=True)
                 return
@@ -703,6 +761,13 @@ class FlightProcessor:
         for name in self._MISSING_KEYS:
             flight.pop(name, None)
 
+        if self._is_cancelled(flight) and state != SEGMENT_CANCELLED:
+            flight['tracked_type'] = 'schedule' if self._is_number_tracked(entry) else entry.get(
+                'tracked_type', 'live')
+            self._tracked[flight['id']] = flight
+            self._mark_cancelled(flight)
+            return True
+
         if resumed:
             # A segment finished by inference is flying again: carry on quietly.
             completed.remove(obj.id)
@@ -744,6 +809,7 @@ class FlightProcessor:
         if completed:
             found['completed_ids'] = completed
 
+        cancelled = self._is_cancelled(found)
         if found.get('tracked_type') == 'schedule':
             keys_to_copy = [
                 'airport_origin_name', 'airport_origin_code_iata', 'airport_origin_code_icao',
@@ -763,9 +829,11 @@ class FlightProcessor:
             for name in keys_to_copy:
                 if name in entry:
                     found[name] = entry[name]
-            found['segment_state'] = SEGMENT_SCHEDULED
+            found['segment_state'] = SEGMENT_CANCELLED if cancelled else SEGMENT_SCHEDULED
         elif found.get('tracked_type') == 'live':
-            if same_segment and state in SEGMENT_IN_PROGRESS:
+            if cancelled:
+                found['segment_state'] = SEGMENT_CANCELLED
+            elif same_segment and state in SEGMENT_IN_PROGRESS:
                 found['segment_state'] = state
             else:
                 self._start_segment(found, previous_type, state)
@@ -775,6 +843,8 @@ class FlightProcessor:
         if key != found.get('id'):
             del self._tracked[key]
         self._tracked[found.get('id')] = found
+        if cancelled and state != SEGMENT_CANCELLED:
+            self._mark_cancelled(found)
 
     def update_flights_tracked(self) -> None:
         self._raw_tracked_feed_count = None
@@ -846,6 +916,7 @@ class FlightProcessor:
         if result:
             result['tracked_type'] = found.get('tracked_type')
             result['tracked_by'] = found.get('tracked_by')
+            result.update(self._status_fields(found))
         return result
 
     def _process_search_flight(self, objects: dict, search: str) -> dict | None:
@@ -1104,6 +1175,7 @@ class FlightProcessor:
             'time_real_arrival': get_value(flight, ['time', 'real', 'arrival']),
             'time_estimated_departure': get_value(flight, ['time', 'estimated', 'departure']),
             'time_estimated_arrival': get_value(flight, ['time', 'estimated', 'arrival']),
+            **self._status_fields(flight),
             'details_updated_at': time(),
             'coordinates': self._coordinates_from_trail(flight.get('trail')),
         }
