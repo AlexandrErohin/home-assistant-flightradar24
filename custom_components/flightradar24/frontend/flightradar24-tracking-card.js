@@ -388,8 +388,6 @@ class Flightradar24TrackingCard extends HTMLElement {
   }
 
   _applyMapThemeChrome() {
-    // List badges follow HA darkMode, not map theme_mode (#375).
-    this.classList.toggle("dark", Boolean(this._hass?.themes?.darkMode));
     const mapEl = this.shadowRoot?.getElementById("map");
     if (mapEl?.classList) {
       mapEl.classList.toggle("map-dark", this._isDarkTheme());
@@ -1975,13 +1973,22 @@ class Flightradar24TrackingCard extends HTMLElement {
       }
       .flight.scheduled {
         cursor: default;
+      }
+      /* Opacity on the row would fade the status pill with the rest of the text. */
+      .flight.scheduled .flight-main > ha-icon,
+      .flight.scheduled .flight-main > .flight-link,
+      .flight.scheduled .flight-main > strong,
+      .flight.scheduled .flight-main > .flight-type,
+      .flight.scheduled .flight-main > .muted,
+      .flight.scheduled > .flight-route,
+      .flight.scheduled > .flight-progress,
+      .flight.scheduled > .flight-meta {
         opacity: 0.78;
       }
       .flight.selected {
         background: color-mix(in srgb, var(--primary-color, #03a9f4) 14%, transparent);
         border-radius: 8px;
         box-shadow: inset 0 0 0 2px var(--primary-color, #03a9f4);
-        opacity: 1;
       }
       .flight.selected + .flight {
         border-top-color: transparent;
@@ -2012,34 +2019,26 @@ class Flightradar24TrackingCard extends HTMLElement {
       .status-badge {
         display: inline-flex;
         align-items: center;
-        padding: 1px 7px;
+        padding: 2px 8px;
         border-radius: 999px;
-        font-size: 0.7rem;
+        font-size: 0.78rem;
         font-weight: 600;
         letter-spacing: 0.02em;
         text-transform: uppercase;
         line-height: 1.4;
       }
+      /* Solid fills keep contrast when a custom card colour shows through a translucent mix. */
       .status-live {
-        color: #0b6b2d;
-        background: color-mix(in srgb, #4caf50 22%, transparent);
+        color: #ffffff;
+        background: #2e7d32;
       }
       .status-scheduled {
-        color: #6a4c00;
-        background: color-mix(in srgb, #ffc107 24%, transparent);
+        color: #1b1b1b;
+        background: #f9a825;
       }
       .status-aircraft {
-        color: #37474f;
-        background: color-mix(in srgb, #90a4ae 28%, transparent);
-      }
-      :host(.dark) .status-live {
-        color: #b9f6ca;
-      }
-      :host(.dark) .status-scheduled {
-        color: #ffe082;
-      }
-      :host(.dark) .status-aircraft {
-        color: #eceff1;
+        color: #ffffff;
+        background: #455a64;
       }
       .flight-route,
       .flight-progress,

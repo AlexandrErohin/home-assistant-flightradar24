@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [UNRELEASED]
+
+### Fixed
+
+- Tracking card Live / Scheduled / Aircraft badges use opaque status colours and a larger label, so they stay readable on light, dark, and custom Home Assistant themes ([forum](https://community.home-assistant.io/t/custom-component-flightradar24/641969/508))
+
+> **Important:** After updating the integration, **reload the Flightradar24 integration** (or restart Home Assistant), then **reload the page** (hard-refresh the browser or clear the frontend cache) so Lovelace loads the new `flightradar24-tracking-card.js`. Without a page reload the Tracking card keeps the previous frontend bundle and the status badges stay hard to read.
+
 ## [2.10.0] - 2026-12-25
 
 ### Added

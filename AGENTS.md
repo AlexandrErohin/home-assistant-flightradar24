@@ -70,7 +70,7 @@ Cards: `custom:flightradar24-card`, `custom:flightradar24-tracking-card`, `custo
 - Tile attributions stay in JS (hassfest rejects URLs).
 - `"Please define an entity"` is thrown in `setConfig` before `hass` exists.
 - Squawk display: `formatSquawk()`. Non-emergency codes stay Latin `Squawk {code}` in every locale. Emergency codes 7400, 7500, 7600, 7601, 7700 render in red with a translated reason.
-- Tracking card Live / Scheduled / Aircraft badges follow `hass.themes.darkMode` (`:host(.dark)`), not map `theme_mode`.
+- Tracking card Live / Scheduled / Aircraft badges use opaque status fills so the labels stay readable on light, dark, and custom card backgrounds. Scheduled-row dimming skips the badge.
 - Most Tracked card reads `switch.flightradar24_most_tracked` `flights`. Meta row shows clicks plus labeled squawk.
 
 ## Changelog and version

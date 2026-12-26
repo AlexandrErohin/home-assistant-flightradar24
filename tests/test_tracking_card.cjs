@@ -220,6 +220,18 @@ test('tracking card dark theme styles cover attribution chrome', () => {
   assert.match(css, /#map\.map-dark \.leaflet-bar a/);
 });
 
+test('tracking card status badges keep opaque contrast without dark-mode text overrides', () => {
+  const { card } = loadCard();
+  const css = card._styles();
+  assert.match(css, /\.status-live\s*\{[^}]*color:\s*#ffffff;[^}]*background:\s*#2e7d32;/s);
+  assert.match(css, /\.status-scheduled\s*\{[^}]*color:\s*#1b1b1b;[^}]*background:\s*#f9a825;/s);
+  assert.match(css, /\.status-aircraft\s*\{[^}]*color:\s*#ffffff;[^}]*background:\s*#455a64;/s);
+  assert.match(css, /\.status-badge\s*\{[^}]*font-size:\s*0\.78rem;/s);
+  assert.doesNotMatch(css, /:host\(\.dark\) \.status-/);
+  assert.doesNotMatch(css, /\.flight\.scheduled\s*\{[^}]*opacity:/s);
+  assert.match(css, /\.flight\.scheduled \.flight-main > \.flight-link/);
+});
+
 test('tracking card scroll_flights false expands the flights list', () => {
   const { card, elements } = loadCard();
   const flightsEl = elements.get('flights');
