@@ -12,6 +12,7 @@ from custom_components.flightradar24.api.flight import (
     FlightProcessor,
     SEGMENT_AIRBORNE,
     SEGMENT_ARRIVED,
+    SEGMENT_CANCELLED,
     SEGMENT_DEPARTED,
     SEGMENT_LANDED,
     SEGMENT_LOST,
@@ -20,6 +21,7 @@ from custom_components.flightradar24.api.flight import (
 from custom_components.flightradar24.const import (
     ARRIVAL_FEED_MISS_THRESHOLD,
     EVENT_TRACKED_ARRIVED_GATE,
+    EVENT_TRACKED_CANCELLED,
     EVENT_TRACKED_LANDED,
     EVENT_TRACKED_LEFT_GATE,
     EVENT_TRACKED_TOOK_OFF,
@@ -784,3 +786,67 @@ def test_stuck_live_flight_from_2_7_0_leaves_live_after_restore(clock):
     entry = processor._tracked['42c6e8e0']
     assert entry['tracked_type'] == 'aircraft'
     assert entry['segment_state'] == SEGMENT_LOST
+
+
+def test_scheduled_flight_cancellation_fires_once():
+    """#378: cancelled schedule from FR24 ends the segment with cancelled."""
+    processor = make_processor()
+    processor._tracked['f1'] = {
+        'id': 'f1', 'flight_number': 'LH123', 'callsign': 'DLH123',
+        'tracked_by': 'flight_number', 'tracked_query': 'LH123',
+        'tracked_type': 'schedule', 'segment_state': SEGMENT_SCHEDULED,
+    }
+    cancelled = {
+        'id': 'f1', 'flight_number': 'LH123', 'callsign': 'DLH123',
+        'tracked_type': 'schedule', 'tracked_by': 'flight_number',
+        'status': {
+            'text': 'cancelled',
+            'generic': {'status': {'text': 'cancelled', 'type': 'cancelled'}},
+        },
+    }
+    with patch.object(FlightProcessor, '_find_flight', return_value=dict(cancelled)):
+        processor.update_flights_tracked()
+        processor.update_flights_tracked()
+
+    assert take_events(processor) == [EVENT_TRACKED_CANCELLED]
+    assert processor._tracked['f1']['segment_state'] == SEGMENT_CANCELLED
+    assert processor._tracked['f1']['completed_ids'] == ['f1']
+
+
+def test_live_details_probe_detects_cancellation(clock):
+    """A vanished airborne flight whose FR24 details say cancelled is cancelled."""
+    processor = make_processor()
+    processor._tracked['f1'] = live_flight(
+        id='f1', segment_state=SEGMENT_AIRBORNE, on_ground=0, altitude=900,
+        time_real_arrival=None,
+    )
+    processor._client.get_flight_details.return_value = {
+        'status': {
+            'live': False,
+            'generic': {'status': {'text': 'canceled', 'type': 'canceled'}},
+        },
+        'trail': [],
+    }
+    events = run_cycles(processor, clock, TRACKED_MISSING_PROBE_DELAY // 60 + 2)
+    assert events == [EVENT_TRACKED_CANCELLED]
+    assert processor._tracked['f1']['segment_state'] == SEGMENT_CANCELLED
+
+
+def test_live_feed_details_cancellation_fires_once():
+    processor = make_processor()
+    processor._tracked['f1'] = live_flight(
+        id='f1', segment_state=SEGMENT_DEPARTED, on_ground=1, time_real_arrival=None,
+    )
+    processor._client.get_flights.return_value = [
+        feed_obj('f1', '9V-SWB', number='SQ327', callsign='SIA327'),
+    ]
+    details = {
+        'id': 'f1', 'flight_number': 'SQ327', 'callsign': 'SIA327',
+        'aircraft_registration': '9V-SWB',
+        'status': {'text': 'cancelled'},
+    }
+    with patch.object(FlightProcessor, '_fetch_details', return_value=details):
+        processor.update_flights_tracked()
+        processor.update_flights_tracked()
+    assert take_events(processor) == [EVENT_TRACKED_CANCELLED]
+    assert processor._tracked['f1']['segment_state'] == SEGMENT_CANCELLED
